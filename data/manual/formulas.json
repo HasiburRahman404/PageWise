@@ -1,0 +1,31 @@
+{
+  "_note": "Clean, hand-checked versions of the 4 numbered equations. PDF text extraction breaks fractions (e.g. the sigmoid reads '1 1 + e−z'), so the chunker uses these instead.",
+  "2.2.1": {
+    "name": "Bayes' theorem",
+    "formula": "P(hypothesis | evidence) = P(evidence | hypothesis) × P(hypothesis) / P(evidence)",
+    "page": 11,
+    "section": "2.2 Probability and Uncertainty",
+    "calculator": "bayes_test"
+  },
+  "2.3.1": {
+    "name": "Gradient descent step",
+    "formula": "new weights = old weights − learning rate × gradient",
+    "page": 13,
+    "section": "2.3 Optimisation",
+    "calculator": "gradient_descent_step"
+  },
+  "3.1.1": {
+    "name": "Straight-line (linear) model",
+    "formula": "predicted value = intercept + weight × feature",
+    "page": 15,
+    "section": "3.1 The Linear Model",
+    "calculator": "linear_prediction"
+  },
+  "4.1.1": {
+    "name": "Sigmoid function",
+    "formula": "sigmoid(z) = 1 / (1 + e^(−z))",
+    "page": 20,
+    "section": "4.1 Logistic Regression",
+    "calculator": "sigmoid"
+  }
+}
