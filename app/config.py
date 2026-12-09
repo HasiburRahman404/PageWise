@@ -38,6 +38,9 @@ FIGURES_JSON: Path = PROCESSED_DIR / "figures.json"
 CHUNKS_JSON: Path = PROCESSED_DIR / "chunks.json"
 FORMULAS_JSON: Path = MANUAL_DIR / "formulas.json"
 TABLES_FIX_JSON: Path = MANUAL_DIR / "tables_fix.json"
+# Figure descriptions (Gemini drafts + my manual fixes). Kept apart from figures.json,
+# because figures.json is rebuilt every time we run extract_all.py.
+FIGURE_DESCRIPTIONS_JSON: Path = MANUAL_DIR / "figure_descriptions.json"
 
 CHROMA_COLLECTION: str = "ml_essentials"
 
@@ -46,8 +49,8 @@ LLM_PROVIDER: str = os.getenv("LLM_PROVIDER", "groq").strip().lower()
 GROQ_API_KEY: str = os.getenv("GROQ_API_KEY", "").strip()
 GROQ_MODEL: str = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile").strip()
 GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "").strip()
-GEMINI_MODEL: str = os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip()
-GEMINI_VISION_MODEL: str = os.getenv("GEMINI_VISION_MODEL", "gemini-2.5-flash").strip()
+GEMINI_MODEL: str = os.getenv("GEMINI_MODEL", "gemini-3.5-flash").strip()
+GEMINI_VISION_MODEL: str = os.getenv("GEMINI_VISION_MODEL", "gemini-3.5-flash").strip()
 LLM_TIMEOUT_SECONDS: int = _get_int("LLM_TIMEOUT_SECONDS", 30)
 LLM_TEMPERATURE: float = _get_float("LLM_TEMPERATURE", 0.0)
 

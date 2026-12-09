@@ -1,10 +1,12 @@
 """Reads the PDF and turns every page into text blocks that know their chapter and section.
 
-P1: text + headings.  P2: tables (rows and columns kept together).  P3 (later): figures.
+P1: text + headings.  P2: tables (rows and columns kept together).
+P3: figures (cropped to PNG, labels inside the figure kept as text, description added).
 """
 
 import json
 import re
+import unicodedata
 from pathlib import Path
 
 import pymupdf
@@ -31,6 +33,13 @@ EXPECTED_TABLES = 15
 # Real compound words that the book happens to break at a line end ("long-" / "term").
 # For these we keep the hyphen; for all other line-end hyphens we remove it ("re-" + "gression").
 KEEP_HYPHEN_WORDS = {"long-term", "high-dimensional", "low-dimensional", "medium-sized"}
+
+# "Figure 7.1.1." at the start of a caption
+FIGURE_CAPTION_RE = re.compile(r"^Figure ((?:\d+|A)\.\d+\.\d+)\.\s*(.*)$")
+EXPECTED_FIGURES = 18
+BODY_TEXT_SIZE = 9.5     # body text is ~10 pt; labels inside figures are smaller (5-9 pt)
+FIGURE_PADDING = 4.0     # extra space (pt) around a figure crop
+FIGURE_DPI = 200
 
 # numbered equation at the end of a line, e.g. "... P(evidence)  (2.2.1)"
 EQUATION_RE = re.compile(r"\((\d+\.\d+\.\d+)\)\s*\.?\s*$")
@@ -404,24 +413,168 @@ def replace_table_blocks(blocks: list[dict], tables: list[dict]) -> list[dict]:
     return result
 
 
+# ---------------------------------------------------------------------------
+# P3: figures
+# ---------------------------------------------------------------------------
+
+def clean_text(text: str) -> str:
+    """Fix small text problems: combining accents before their letter ("̂y" -> "ŷ")."""
+    text = re.sub(r"([\u0300-\u036f])(\w)", r"\2\1", text)  # move the accent after the letter
+    return unicodedata.normalize("NFC", " ".join(text.split()))
+
+
+def section_for_label(number: str, blocks: list[dict]) -> str | None:
+    """Find the section of a figure from its number: "3.4.1" -> "3.4 The Bias-Variance ...".
+
+    We need this because some figures float to the next page, after a new heading.
+    """
+    prefix = number.rsplit(".", 1)[0] + " "          # "3.4 "
+    for block in blocks:
+        if block["kind"] == "heading" and block["section"].startswith(prefix):
+            return block["section"]
+    return None
+
+
+def figure_area(page: pymupdf.Page, caption: dict, page_blocks: list[dict]) -> pymupdf.Rect:
+    """Find the figure area: everything drawn between the body text above and the caption.
+
+    Captions are BELOW figures in this book. The top limit is the bottom of the
+    nearest body-text block (or heading/table) above the caption.
+    """
+    above = [b for b in page_blocks
+             if b["bbox"][3] <= caption["bbox"][1] + 1 and b["font_size"] >= BODY_TEXT_SIZE]
+    top = max([b["bbox"][3] for b in above], default=HEADER_MAX_Y)
+    bottom = caption["bbox"][1]
+
+    parts = [d["rect"] for d in page.get_drawings()
+             if d["rect"].y0 >= top - 1 and d["rect"].y1 <= bottom + 1]
+    parts += [pymupdf.Rect(w[:4]) for w in page.get_text("words")
+              if w[1] >= top - 1 and w[3] <= bottom + 1]
+    area = pymupdf.Rect(parts[0])
+    for rect in parts[1:]:
+        area |= rect
+    pad = FIGURE_PADDING
+    return (area + (-pad, -pad, pad, pad)) & page.rect
+
+
+def load_figure_descriptions(path: Path = config.FIGURE_DESCRIPTIONS_JSON) -> dict:
+    """Read saved figure descriptions (Gemini drafts and my manual fixes)."""
+    if not path.exists():
+        return {}
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def extract_figures(doc: pymupdf.Document, blocks: list[dict]) -> list[dict]:
+    """Find every figure: area, PNG name, labels inside it, caption, section and page."""
+    descriptions = load_figure_descriptions()
+    figures = []
+    for block in blocks:
+        match = FIGURE_CAPTION_RE.match(block["text"]) if block["kind"] == "figure_caption" else None
+        if not match:
+            continue
+        number, caption = match.group(1), clean_text(match.group(2))
+        page = doc[block["page"] - 1]
+        page_blocks = [b for b in blocks if b["page"] == block["page"]]
+        area = figure_area(page, block, page_blocks)
+        embedded = clean_text(page.get_text("text", clip=area, sort=True))
+        saved = descriptions.get(number, {})
+        figures.append({
+            "label": f"Figure {number}",
+            "number": number,
+            "caption": caption,
+            "chapter": block["chapter"],
+            "section": section_for_label(number, blocks) or block["section"],
+            "page": block["page"],
+            "caption_bbox": block["bbox"],
+            "bbox": [round(v, 1) for v in area],
+            "png": f"data/figures/fig_{number.replace('.', '_')}.png",
+            "embedded_text": embedded,
+            "description": saved.get("description", ""),
+            "reviewed": saved.get("reviewed", False),
+            "description_source": saved.get("source", ""),
+        })
+    return figures
+
+
+def render_figures(doc: pymupdf.Document, figures: list[dict], dpi: int = FIGURE_DPI) -> None:
+    """Save each figure area as a PNG in data/figures/."""
+    config.FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+    for fig in figures:
+        page = doc[fig["page"] - 1]
+        pixmap = page.get_pixmap(clip=pymupdf.Rect(fig["bbox"]), dpi=dpi)
+        pixmap.save(config.ROOT_DIR / fig["png"])
+
+
+def validate_figures(figures: list[dict]) -> list[str]:
+    """Return a list of problems (empty list = all good)."""
+    problems = []
+    if len(figures) != EXPECTED_FIGURES:
+        problems.append(f"Expected {EXPECTED_FIGURES} figures, found {len(figures)}")
+    for f in figures:
+        if not f["embedded_text"]:
+            problems.append(f"{f['label']}: no text found inside the figure")
+        if not f["section"][:1].isalnum():
+            problems.append(f"{f['label']}: no section")
+    return problems
+
+
+def figure_block_text(fig: dict) -> str:
+    """The searchable text of a figure: label, caption, description and the labels inside it."""
+    parts = [f"{fig['label']}. {fig['caption']}"]
+    if fig["description"]:
+        parts.append(f"Description: {fig['description']}")
+    parts.append(f"Text inside the figure: {fig['embedded_text']}")
+    return "\n\n".join(parts)
+
+
+def replace_figure_blocks(blocks: list[dict], figures: list[dict]) -> list[dict]:
+    """Remove loose figure labels from blocks and put ONE figure block where the caption was."""
+    by_caption = {(f["page"], tuple(f["caption_bbox"])): f for f in figures}
+    result = []
+    for block in blocks:
+        fig = by_caption.get((block["page"], tuple(block["bbox"])))
+        if block["kind"] == "figure_caption" and fig:
+            result.append({
+                "id": block["id"],
+                "page": fig["page"],
+                "chapter": fig["chapter"],
+                "section": fig["section"],
+                "kind": "figure",
+                "label": fig["label"],
+                "text": figure_block_text(fig),
+                "font_size": block["font_size"],
+                "bbox": fig["bbox"],
+            })
+            continue
+        in_a_figure = any(f["page"] == block["page"] and _inside(block["bbox"], f["bbox"], margin=0)
+                          for f in figures)
+        if not in_a_figure:
+            result.append(block)
+    return result
+
+
 def save_json(data, path: Path) -> None:
     """Write data to a JSON file (UTF-8, readable)."""
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-def extract_all(doc: pymupdf.Document) -> tuple[list[dict], list[dict]]:
-    """Run every extraction step and return (blocks, tables)."""
+def extract_all(doc: pymupdf.Document) -> tuple[list[dict], list[dict], list[dict]]:
+    """Run every extraction step and return (blocks, tables, figures). Does not write files."""
     blocks = extract_blocks(doc)
     tables = extract_tables(doc, blocks)
     blocks = replace_table_blocks(blocks, tables)
-    return blocks, tables
+    figures = extract_figures(doc, blocks)
+    blocks = replace_figure_blocks(blocks, figures)
+    return blocks, tables, figures
 
 
 def run(pdf_path: Path = config.PDF_PATH) -> list[dict]:
-    """Open the PDF, extract everything, save blocks.json + tables.json, return the blocks."""
+    """Extract everything, render figure PNGs, save the JSON files, return the blocks."""
     doc = open_pdf(pdf_path)
-    blocks, tables = extract_all(doc)
+    blocks, tables, figures = extract_all(doc)
+    render_figures(doc, figures)
     save_json(blocks, config.BLOCKS_JSON)
     save_json(tables, config.TABLES_JSON)
+    save_json(figures, config.FIGURES_JSON)
     return blocks

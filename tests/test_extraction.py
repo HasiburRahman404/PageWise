@@ -1,6 +1,6 @@
 """Checks that extraction finds the right sections, pages and captions.
 
-P1: headings, sections and page numbers.  P2: tables.  P3 (later): figures.
+P1: headings, sections and page numbers.  P2: tables.  P3: figures.
 """
 
 import pytest
@@ -15,9 +15,15 @@ def blocks() -> list[dict]:
 
 
 @pytest.fixture(scope="module")
-def extracted() -> tuple[list[dict], list[dict]]:
-    """Run the full extraction (blocks with tables replaced, and the tables)."""
+def extracted() -> tuple[list[dict], list[dict], list[dict]]:
+    """Run the full extraction: (blocks, tables, figures)."""
     return extract.extract_all(extract.open_pdf())
+
+
+@pytest.fixture(scope="module")
+def figures(extracted) -> dict[str, dict]:
+    """Figures by number, e.g. figures["7.1.1"]."""
+    return {f["number"]: f for f in extracted[2]}
 
 
 @pytest.fixture(scope="module")
@@ -142,7 +148,7 @@ def test_confusion_matrix_uses_manual_fix(tables):
 
 def test_table_text_is_not_stored_twice(extracted):
     """Each table is ONE block of kind 'table'; its cells are not left as loose text."""
-    blocks, _ = extracted
+    blocks = extracted[0]
     table_blocks = [b for b in blocks if b["kind"] == "table"]
     assert len(table_blocks) == 15
     loose = [b for b in blocks if b["page"] == 47 and b["text"].startswith("medium yes slow")]
@@ -157,3 +163,67 @@ def test_join_wrapped_rules():
     assert extract.join_wrapped("Maximise long-", "term reward") == "Maximise long-term reward"
     assert extract.join_wrapped("expectation–", "maximisation") == "expectation–maximisation"
     assert extract.join_wrapped("Inputs with correct", "labels") == "Inputs with correct labels"
+
+
+# ---------------------------------------------------------------------------
+# P3: figures
+# ---------------------------------------------------------------------------
+
+EXPECTED_FIGURE_PAGES = {
+    "1.5.1": 8, "2.2.1": 12, "2.3.1": 13, "3.2.1": 16, "3.3.1": 17, "3.4.1": 18,
+    "4.1.1": 21, "5.2.1": 25, "5.3.1": 27, "5.5.1": 27, "6.1.1": 29, "7.1.1": 33,
+    "7.1.2": 34, "7.3.1": 36, "8.1.1": 39, "8.2.1": 39, "9.1.1": 43, "9.3.1": 45,
+}
+
+
+def test_eighteen_figures_on_the_right_pages(figures):
+    """All 18 figures are found, each on its PDF page."""
+    assert {n: f["page"] for n, f in figures.items()} == EXPECTED_FIGURE_PAGES
+
+
+def test_figures_pass_validation(extracted):
+    """Every figure has text inside it and a section."""
+    assert extract.validate_figures(extracted[2]) == []
+
+
+def test_figure_section_comes_from_label(figures):
+    """Figure 3.4.1 floats to page 18 (after the 3.5 heading) but belongs to 3.4."""
+    assert figures["3.4.1"]["page"] == 18
+    assert figures["3.4.1"]["section"] == "3.4 The Bias–Variance Trade-off"
+
+
+def test_loan_tree_labels_are_inside_the_figure(figures):
+    """The words of the loan tree are read from inside the figure box."""
+    text = figures["7.1.1"]["embedded_text"]
+    for word in ["Income above 40k?", "Has guarantor?", "Debt ratio above 0.45?", "Approve", "Reject"]:
+        assert word in text
+
+
+def test_combining_hat_is_fixed(figures):
+    """'̂y' (accent before the letter) is cleaned to 'ŷ' in Figure 3.2.1."""
+    assert "ŷ = 1.91x + 3.43" in figures["3.2.1"]["embedded_text"]
+
+
+def test_loose_figure_labels_are_removed(extracted):
+    """Each figure is ONE block; its node labels are not left as loose text blocks."""
+    blocks = extracted[0]
+    figure_blocks = [b for b in blocks if b["kind"] == "figure"]
+    assert len(figure_blocks) == 18
+    loose = [b for b in blocks if b["kind"] == "text" and b["text"] == "Has guarantor?"]
+    assert loose == []
+    tree = next(b for b in figure_blocks if b["label"] == "Figure 7.1.1")
+    assert tree["page"] == 33 and tree["section"] == "7.1 Decision Trees"
+
+
+def test_checked_descriptions_are_loaded(figures):
+    """The hand-checked descriptions for the key figures are used."""
+    assert "debt ratio above 0.45 = yes THEN Reject" in figures["7.1.1"]["description"]
+    assert "epoch 76" in figures["5.5.1"]["description"]
+    assert "46 parameters" in figures["8.1.1"]["description"]
+
+
+def test_figure_pngs_exist(figures):
+    """Every figure has a rendered PNG (run scripts/extract_all.py first)."""
+    from app import config
+    missing = [f["png"] for f in figures.values() if not (config.ROOT_DIR / f["png"]).exists()]
+    assert missing == []
