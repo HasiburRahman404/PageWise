@@ -47,12 +47,14 @@ CHROMA_COLLECTION: str = "ml_essentials"
 # --- LLM ---
 LLM_PROVIDER: str = os.getenv("LLM_PROVIDER", "groq").strip().lower()
 GROQ_API_KEY: str = os.getenv("GROQ_API_KEY", "").strip()
-GROQ_MODEL: str = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile").strip()
+GROQ_MODEL: str = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b").strip()
 GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "").strip()
 GEMINI_MODEL: str = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
 GEMINI_VISION_MODEL: str = os.getenv("GEMINI_VISION_MODEL", "gemini-3.5-flash-lite").strip()
 LLM_TIMEOUT_SECONDS: int = _get_int("LLM_TIMEOUT_SECONDS", 30)
 LLM_TEMPERATURE: float = _get_float("LLM_TEMPERATURE", 0.0)
+# Only for reasoning models (Groq gpt-oss): low | medium | high
+LLM_REASONING_EFFORT: str = os.getenv("LLM_REASONING_EFFORT", "medium").strip().lower()
 
 # --- Search ---
 VECTOR_TOP_K: int = _get_int("VECTOR_TOP_K", 8)

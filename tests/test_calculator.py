@@ -84,6 +84,21 @@ def test_confusion_metrics_exercise_5_1_without_tn():
     assert "accuracy" not in out["result"]          # TN unknown -> not invented
 
 
+def test_alarm_metrics_exercise_5_1():
+    """Exercise 5.1 in the question's own words: Python works out FP = 300 − 95 and FN = 100 − 95."""
+    out = calc.alarm_metrics(flagged=300, true_alarms=95, actual_positives=100)
+    assert out["result"]["precision"] == pytest.approx(95 / 300, abs=1e-4)
+    assert out["result"]["recall"] == pytest.approx(0.95)
+    assert "FP = 300 − 95 = 205" in out["working"]
+
+
+def test_alarm_metrics_book_example_with_total():
+    """p26 fraud example: 10 000 total, 120 flagged, 80 real, 100 frauds -> accuracy 99.4%."""
+    out = calc.alarm_metrics(120, 80, 100, total=10000)["result"]
+    assert out["accuracy"] == pytest.approx(0.994)
+    assert out["f1"] == pytest.approx(0.7273, abs=1e-4)
+
+
 def test_gradient_descent_step():
     """Eq. 2.3.1: 2.0 − 0.1 × 4 = 1.6."""
     out = calc.gradient_descent_step(2.0, 0.1, 4)

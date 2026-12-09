@@ -201,6 +201,28 @@ def confusion_metrics(tp, fp, fn, tn=None) -> dict:
                   "PDF p26, Table 5.3.2 + Worked Example: Why accuracy can mislead (Section 5.3)")
 
 
+def alarm_metrics(flagged, true_alarms, actual_positives, total=None) -> dict:
+    """Precision/recall when the question gives "flags N, M of them real, P positives in total".
+
+    Python (not the LLM) works out FP, FN and TN, then calls confusion_metrics.
+    """
+    flagged, tp, positives = number(flagged, "flagged"), number(true_alarms, "true_alarms"), \
+        number(actual_positives, "actual_positives")
+    if not 0 <= tp <= min(flagged, positives):
+        raise CalculationError("true_alarms must be between 0 and both flagged and actual_positives")
+    fp, fn = flagged - tp, positives - tp
+    tn = None
+    counts = f"TP = {fmt(tp)}; FP = {fmt(flagged)} − {fmt(tp)} = {fmt(fp)}; FN = {fmt(positives)} − {fmt(tp)} = {fmt(fn)}"
+    if total is not None:
+        total = number(total, "total")
+        tn = total - tp - fp - fn
+        if tn < 0:
+            raise CalculationError("total is smaller than the counts")
+        counts += f"; TN = {fmt(total)} − {fmt(tp)} − {fmt(fp)} − {fmt(fn)} = {fmt(tn)}"
+    inner = confusion_metrics(tp, fp, fn, tn)
+    return result(inner["result"], f"{counts}; {inner['working']}", inner["book_ref"])
+
+
 def gradient_descent_step(weight: float, learning_rate: float, gradient: float) -> dict:
     """Eq. 2.3.1: new weight = old weight − learning rate × gradient."""
     w, lr, g = number(weight, "weight"), number(learning_rate, "learning_rate"), number(gradient, "gradient")
@@ -377,6 +399,8 @@ REGISTRY = {
     "odds_multiplier": (odds_multiplier, "weight — logistic regression, odds × e^weight per unit"),
     "bayes_test": (bayes_test, "prevalence, sensitivity, false_positive_rate, population=10000 — medical test"),
     "confusion_metrics": (confusion_metrics, "tp, fp, fn, tn (optional) — precision, recall, F1, accuracy, specificity"),
+    "alarm_metrics": (alarm_metrics, "flagged, true_alarms, actual_positives, total (optional) — "
+                                     "e.g. 'flags 300, 95 of them fraud, 100 frauds'"),
     "gradient_descent_step": (gradient_descent_step, "weight, learning_rate, gradient — Eq. 2.3.1"),
     "mse": (mse, "y_true (list), y_pred (list)"),
     "rmse": (rmse, "y_true (list), y_pred (list)"),
