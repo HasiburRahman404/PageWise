@@ -128,3 +128,39 @@ def test_bad_page_from_pipeline_is_caught(client, monkeypatch):
     bad = {**GOOD_ANSWER, "sources": [{"section": "x", "page": 99, "type": "text", "label": ""}]}
     use_pipeline(monkeypatch, lambda q, idx: bad)
     assert client.post("/ask", json={"question": "anything"}).status_code == 500
+
+
+def test_api_chat_returns_extra_fields(client, monkeypatch):
+    """/api/chat (web page) = /ask fields + working, assets, latency_ms, usage."""
+    use_pipeline(monkeypatch, lambda q, idx: {**GOOD_ANSWER, "working": "2 − 0.4 = 1.6",
+                                              "assets": [{"type": "figure", "url": "/figures/fig_7_1_1.png"}]})
+    data = client.post("/api/chat", json={"question": "Loan tree?"}).json()
+    assert data["answer"] == "Reject." and data["working"] == "2 − 0.4 = 1.6"
+    assert data["assets"][0]["url"] == "/figures/fig_7_1_1.png" and "latency_ms" in data
+
+
+def test_api_chat_has_the_same_errors(client):
+    """/api/chat checks input the same way as /ask."""
+    assert client.post("/api/chat", json={"question": " "}).status_code == 400
+
+
+def test_web_page_is_served():
+    """GET / returns the HTML page; its CSS and JS are served from /static."""
+    client = TestClient(main.app)
+    page = client.get("/")
+    assert page.status_code == 200 and "PageWise" in page.text
+    assert client.get("/static/app.js").status_code == 200
+    assert client.get("/static/style.css").status_code == 200
+
+
+def test_outline_lists_chapters_and_sections(monkeypatch):
+    """/api/outline gives the contents for the web page: 10 chapters, 41 sections, first PDF pages."""
+    import json
+    from app import config
+    chunks = json.loads(config.CHUNKS_JSON.read_text(encoding="utf-8"))
+    monkeypatch.setattr(main, "get_search_index", lambda: {"chunks": chunks})
+    chapters = TestClient(main.app).get("/api/outline").json()["chapters"]
+    assert [c["number"] for c in chapters] == ["1", "2", "3", "4", "5", "6", "7", "8", "9", "A"]
+    assert sum(len(c["sections"]) for c in chapters) == 41
+    sections = {s["number"]: s["page"] for c in chapters for s in c["sections"]}
+    assert sections["7.1"] == 33 and sections["6.2"] == 30 and sections["A.1"] == 47

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PageWise · Machine Learning Essentials</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar" aria-label="Examples and contents">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">P</span>
+      <div>
+        <p class="brand-name">PageWise</p>
+        <p class="brand-sub">Answers only from the book, with the page</p>
+      </div>
+    </div>
+
+    <section class="side-block">
+      <h2>Try an example</h2>
+      <ul class="examples" id="examples"></ul>
+    </section>
+
+    <section class="side-block">
+      <h2>Contents</h2>
+      <p class="side-hint">Open a chapter, then ask about its summary or one section.</p>
+      <div class="toc" id="toc"><p class="side-hint">Loading the contents…</p></div>
+    </section>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn only-mobile" id="menu" aria-controls="sidebar" aria-expanded="false">Contents</button>
+      <div class="book">
+        <p class="book-title">Machine Learning Essentials</p>
+        <p class="book-meta"><span class="status-dot" id="status-dot"></span><span id="status-text">Checking…</span></p>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="night" aria-pressed="false">Dark mode</button>
+        <button class="icon-btn" id="clear">Clear chat</button>
+      </div>
+    </header>
+
+    <main class="thread" id="thread" aria-live="polite">
+      <section class="welcome" id="welcome">
+        <h1>Ask the book anything.</h1>
+        <p>PageWise reads the text, tables, figures and formulas of <em>Machine Learning Essentials</em>.
+           Every answer shows its section and PDF page. If the book does not say, PageWise tells you instead of guessing.</p>
+        <div class="tiles" id="tiles"></div>
+      </section>
+    </main>
+
+    <form class="composer" id="composer">
+      <label for="q" class="sr-only">Your question</label>
+      <div class="composer-box">
+        <textarea id="q" rows="1" maxlength="1000" placeholder="Ask a question about the book…" required></textarea>
+        <button type="submit" id="send">Ask</button>
+      </div>
+      <p class="composer-hint">Press Enter to ask. Shift + Enter adds a new line.</p>
+    </form>
+  </div>
+
+  <aside class="evidence" id="evidence" aria-label="Evidence from the book" aria-hidden="true">
+    <div class="evidence-head">
+      <div>
+        <p class="ev-kind" id="ev-kind">Evidence</p>
+        <h2 id="ev-title">Source</h2>
+        <p class="ev-where" id="ev-where"></p>
+      </div>
+      <button class="icon-btn" id="ev-close">Close</button>
+    </div>
+    <div class="ev-body" id="ev-body"></div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

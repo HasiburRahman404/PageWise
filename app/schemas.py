@@ -18,7 +18,7 @@ class Source(BaseModel):
 
     section: str = Field(..., examples=["7.1 Decision Trees"])
     page: int = Field(..., ge=1, le=48, examples=[33])
-    type: Literal["text", "table", "figure", "formula"]
+    type: Literal["text", "table", "figure", "formula"] = Field(..., examples=["figure"])
     label: str = Field("", examples=["Figure 7.1.1"])
 
 
@@ -27,6 +27,15 @@ class AskResponse(BaseModel):
 
     answer: str
     sources: list[Source]
+
+
+class ChatResponse(AskResponse):
+    """POST /api/chat (used by the web page): /ask fields plus working, assets, speed and tokens."""
+
+    working: str = ""
+    assets: list[dict] = []
+    latency_ms: int = 0
+    usage: dict = {}
 
 
 class HealthResponse(BaseModel):

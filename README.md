@@ -66,11 +66,13 @@ Answer:
  "sources": [{"section": "7.1 Decision Trees", "page": 33, "type": "figure", "label": "Figure 7.1.1"}]}
 ```
 
-**Web page:** open **http://127.0.0.1:8000/** — ask in the chat, click Mr. X's example questions,
-and click a source badge to see the matching figure (PNG) or table next to the answer. It keeps your
-chat history in the browser and has a night mode.
+**Web page:** open **http://127.0.0.1:8000/**. Ask in the chat, or click an example (one per content
+type: table, figure, calculation, false idea, not in the book). The **Contents** list (from `/api/outline`)
+opens each chapter: ask for its summary or about one section. Each answer card shows its sources as
+coloured page tabs; click one to see the matching figure (PNG) or table next to the answer. Calculations
+appear in a "Calculated in Python" box. Chat history stays in the browser; there is a dark mode.
 
-Other endpoints: `POST /api/chat` (same as `/ask` plus calculation working, figure/table assets, time and tokens),
+Other endpoints: `GET /api/outline` (chapters, sections, first PDF page), `POST /api/chat` (same as `/ask` plus calculation working, figure/table assets, time and tokens),
 `GET /health` (index loaded? key set?), `GET /figures/fig_7_1_1.png` (figure images).
 Command line without the server: `python scripts/ask.py "your question"` (add `--debug` to see the plan).
 
@@ -146,7 +148,8 @@ so text chunks average 144 words. Each chunk starts with a header line like
 Hybrid search: **vector search** (ChromaDB, all-MiniLM-L6-v2, cosine) finds meaning; **BM25** finds exact
 words like "Table 3.5.1", "lasso" or "slow". The two lists are merged with **Reciprocal Rank Fusion** → top 6.
 A small **label shortcut** always includes a chunk the question names ("Table 3.5.1", "Figure 7.1.1",
-"loan tree", "house-price model").
+"loan tree", "house-price model"). "Chapter 7" brings that chapter's introduction and Chapter Summary;
+"section 3.5" brings that section's text (chunks are labelled by section, so plain search missed these).
 
 ### Answering and "I don't know"
 Two LLM calls (Groq `openai/gpt-oss-120b`, JSON mode, temperature 0):

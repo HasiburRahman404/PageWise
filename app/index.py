@@ -37,6 +37,10 @@ KEYWORD_TITLES = {
     "algorithm selection guide": "Table A.1.1",
 }
 LABEL_RE = re.compile(r"\b(table|figure)\s+((?:\d+|a)\.\d+\.\d+)", re.IGNORECASE)
+SECTION_RE = re.compile(r"\bsection\s+((?:\d+|a)\.\d+)\b(?!\.\d)", re.IGNORECASE)
+MAX_SECTION_CHUNKS = 3
+# "chapter 7", "ch. 7", "chapter A" or "the appendix" (group 1 is empty for "appendix")
+CHAPTER_RE = re.compile(r"\b(?:chapter|ch\.?)\s*(\d+|a)\b|\bappendix\b", re.IGNORECASE)
 EQUATION_RE = re.compile(r"\b(?:eq\.?|equation)\s*\(?(\d+\.\d+\.\d+)\)?", re.IGNORECASE)
 
 
@@ -147,7 +151,43 @@ def label_matches(index: dict, question: str) -> list[str]:
         for chunk in index["chunks"]:
             if chunk["title"] == title and chunk["id"] not in ids:
                 ids.append(chunk["id"])
+
+    # "chapter 7" -> that chapter's intro text and its Chapter Summary (chunks never say "chapter 7")
+    for match in CHAPTER_RE.finditer(question):
+        number = (match.group(1) or "A").upper()
+        in_chapter = [c for c in index["chunks"] if c["chapter"].split(" ", 1)[0] == number]
+        picked = [c["id"] for c in in_chapter
+                  if c["section"] == c["chapter"] or c["kind"] == "summary"]
+        if not picked:  # the appendix has no intro and no summary: use its first chunks
+            picked = [c["id"] for c in in_chapter][:2]
+        ids += [i for i in picked if i not in ids]
+    # "section 3.5" -> the first text chunks of that section
+    for match in SECTION_RE.finditer(question):
+        prefix = match.group(1).upper() + " "
+        found = [c["id"] for c in index["chunks"]
+                 if c["section"].startswith(prefix) and c["kind"] == "text" and c["id"] not in ids]
+        ids += found[:MAX_SECTION_CHUNKS]
     return ids
+
+
+def book_outline(chunks: list[dict]) -> list[dict]:
+    """Chapters -> sections -> first PDF page, in book order (for the web page's contents)."""
+    chapters: list[dict] = []
+    for chunk in chunks:
+        number, _, title = chunk["chapter"].partition(" ")
+        if not number or chunk["chapter"] == "Front matter":
+            continue
+        if not chapters or chapters[-1]["number"] != number:
+            chapters.append({"number": number, "title": title, "sections": []})
+        match = re.match(r"^((?:\d+|A)\.\d+) (.+)$", chunk["section"])
+        sections = chapters[-1]["sections"]
+        first_page = min(chunk.get("pages") or [chunk["page"]])  # where the section starts
+        if match and not any(s["number"] == match.group(1) for s in sections):
+            sections.append({"number": match.group(1), "title": match.group(2), "page": first_page})
+        elif match:
+            entry = next(s for s in sections if s["number"] == match.group(1))
+            entry["page"] = min(entry["page"], first_page)
+    return chapters
 
 
 def rrf_merge(rank_lists: list[list[str]], k: int = RRF_K) -> dict[str, float]:

@@ -210,7 +210,7 @@
   },
   {
     "id": "c013",
-    "text": "[Section 1.6 Parameters and Hyperparameters | PDF page 8 | Chapter Summary]\nChapter Summary\n• Machine learning builds predictive or descriptive models from data instead of hand-written rules.\n• Data are organised as examples described by features and, for supervised tasks, a target.\n• Supervised learning divides into regression (continuous targets) and classification (categories).\n• The real objective is good performance on unseen data, not on the training data.",
+    "text": "[Section 1.6 Parameters and Hyperparameters | PDF page 8 | Chapter Summary (1 What Is Machine Learning?)]\nChapter Summary\n• Machine learning builds predictive or descriptive models from data instead of hand-written rules.\n• Data are organised as examples described by features and, for supervised tasks, a target.\n• Supervised learning divides into regression (continuous targets) and classification (categories).\n• The real objective is good performance on unseen data, not on the training data.",
     "type": "text",
     "label": "",
     "section": "1.6 Parameters and Hyperparameters",
@@ -220,7 +220,7 @@
       8
     ],
     "kind": "summary",
-    "title": "Chapter Summary",
+    "title": "Chapter Summary (1 What Is Machine Learning?)",
     "equation": "",
     "words": 57
   },
@@ -434,7 +434,7 @@
   },
   {
     "id": "c027",
-    "text": "[Section 2.3 Optimisation | PDF page 14 | Chapter Summary]\nChapter Summary\n• Data are stored as vectors and matrices; distances measure how alike examples are.\n• Probability expresses uncertainty; Bayes’ theorem updates beliefs with evidence, and priors matter.\n• Learning is optimisation: choose model settings that minimise an objective.\n• Gradient descent and its stochastic variants are the workhorses of modern training; the learning rate is the key setting.",
+    "text": "[Section 2.3 Optimisation | PDF page 14 | Chapter Summary (2 Foundations: Data, Probability and Optimisation)]\nChapter Summary\n• Data are stored as vectors and matrices; distances measure how alike examples are.\n• Probability expresses uncertainty; Bayes’ theorem updates beliefs with evidence, and priors matter.\n• Learning is optimisation: choose model settings that minimise an objective.\n• Gradient descent and its stochastic variants are the workhorses of modern training; the learning rate is the key setting.",
     "type": "text",
     "label": "",
     "section": "2.3 Optimisation",
@@ -444,7 +444,7 @@
       14
     ],
     "kind": "summary",
-    "title": "Chapter Summary",
+    "title": "Chapter Summary (2 Foundations: Data, Probability and Optimisation)",
     "equation": "",
     "words": 60
   },
@@ -738,7 +738,7 @@
   },
   {
     "id": "c046",
-    "text": "[Section 3.6 Measuring Regression Quality | PDF page 19 | Chapter Summary]\nChapter Summary\n• Linear regression predicts a weighted sum of features; each weight has a direct interpretation.\n• Least squares chooses the weights that minimise the mean squared error.\n• Too little flexibility underfits; too much overfits. The bias–variance trade-off explains why.\n• Ridge and lasso penalties control overfitting; lasso also selects features.",
+    "text": "[Section 3.6 Measuring Regression Quality | PDF page 19 | Chapter Summary (3 Linear Models for Regression)]\nChapter Summary\n• Linear regression predicts a weighted sum of features; each weight has a direct interpretation.\n• Least squares chooses the weights that minimise the mean squared error.\n• Too little flexibility underfits; too much overfits. The bias–variance trade-off explains why.\n• Ridge and lasso penalties control overfitting; lasso also selects features.",
     "type": "text",
     "label": "",
     "section": "3.6 Measuring Regression Quality",
@@ -748,7 +748,7 @@
       19
     ],
     "kind": "summary",
-    "title": "Chapter Summary",
+    "title": "Chapter Summary (3 Linear Models for Regression)",
     "equation": "",
     "words": 53
   },
@@ -946,7 +946,7 @@
   },
   {
     "id": "c059",
-    "text": "[Section 4.4 Generative and Discriminative Approaches | PDF page 23 | Chapter Summary]\nChapter Summary\n• Logistic regression converts a linear score into a probability with the sigmoid; its boundary is a hyperplane.\n• It is trained by minimising cross-entropy; weights describe multiplicative changes in odds.\n• Softmax regression and one-versus-rest extend binary classifiers to many classes.\n• Discriminative models learn boundaries; generative models learn how each class produces data.",
+    "text": "[Section 4.4 Generative and Discriminative Approaches | PDF page 23 | Chapter Summary (4 Linear Models for Classification)]\nChapter Summary\n• Logistic regression converts a linear score into a probability with the sigmoid; its boundary is a hyperplane.\n• It is trained by minimising cross-entropy; weights describe multiplicative changes in odds.\n• Softmax regression and one-versus-rest extend binary classifiers to many classes.\n• Discriminative models learn boundaries; generative models learn how each class produces data.",
     "type": "text",
     "label": "",
     "section": "4.4 Generative and Discriminative Approaches",
@@ -956,7 +956,7 @@
       23
     ],
     "kind": "summary",
-    "title": "Chapter Summary",
+    "title": "Chapter Summary (4 Linear Models for Classification)",
     "equation": "",
     "words": 57
   },
@@ -1219,7 +1219,7 @@
   },
   {
     "id": "c076",
-    "text": "[Section 5.5 Diagnosing Problems | PDF page 28 | Chapter Summary]\nChapter Summary\n• Keep training, validation and test data separate; use the test set once.\n• Fit every preprocessing step on training data only to avoid leakage.\n• Use cross-validation when data are limited.\n• Choose measures that match the problem; on imbalanced data, rely on precision, recall, F1 and AUC.",
+    "text": "[Section 5.5 Diagnosing Problems | PDF page 28 | Chapter Summary (5 Model Evaluation and Selection)]\nChapter Summary\n• Keep training, validation and test data separate; use the test set once.\n• Fit every preprocessing step on training data only to avoid leakage.\n• Use cross-validation when data are limited.\n• Choose measures that match the problem; on imbalanced data, rely on precision, recall, F1 and AUC.",
     "type": "text",
     "label": "",
     "section": "5.5 Diagnosing Problems",
@@ -1229,7 +1229,7 @@
       28
     ],
     "kind": "summary",
-    "title": "Chapter Summary",
+    "title": "Chapter Summary (5 Model Evaluation and Selection)",
     "equation": "",
     "words": 51
   },
@@ -1396,7 +1396,7 @@
   },
   {
     "id": "c087",
-    "text": "[Section 6.2 Naïve Bayes | PDF pages 31-32 | Chapter Summary]\nChapter Summary\n• k-NN predicts from the labels of the most similar training examples; k controls smoothness.\n• Distance-based methods require scaling and suffer from the curse of dimensionality.\n• Naïve Bayes combines class priors with per-feature evidence under an independence\nassumption.\n• Laplace smoothing prevents unseen values from vetoing a class.",
+    "text": "[Section 6.2 Naïve Bayes | PDF pages 31-32 | Chapter Summary (6 Nearest Neighbours and Naïve Bayes)]\nChapter Summary\n• k-NN predicts from the labels of the most similar training examples; k controls smoothness.\n• Distance-based methods require scaling and suffer from the curse of dimensionality.\n• Naïve Bayes combines class priors with per-feature evidence under an independence\nassumption.\n• Laplace smoothing prevents unseen values from vetoing a class.",
     "type": "text",
     "label": "",
     "section": "6.2 Naïve Bayes",
@@ -1407,7 +1407,7 @@
       32
     ],
     "kind": "summary",
-    "title": "Chapter Summary",
+    "title": "Chapter Summary (6 Nearest Neighbours and Naïve Bayes)",
     "equation": "",
     "words": 52
   },
@@ -1576,7 +1576,7 @@
   },
   {
     "id": "c098",
-    "text": "[Section 7.3 Support Vector Machines | PDF page 37 | Chapter Summary]\nChapter Summary\n• Decision trees split greedily to reduce impurity; pruning controls overfitting.\n• Random forests average many decorrelated trees; boosting adds trees that correct earlier errors.\n• SVMs choose the widest-margin boundary; C trades margin width against training errors.\n• Kernels give linear methods nonlinear power.",
+    "text": "[Section 7.3 Support Vector Machines | PDF page 37 | Chapter Summary (7 Trees, Ensembles and Support Vector Machines)]\nChapter Summary\n• Decision trees split greedily to reduce impurity; pruning controls overfitting.\n• Random forests average many decorrelated trees; boosting adds trees that correct earlier errors.\n• SVMs choose the widest-margin boundary; C trades margin width against training errors.\n• Kernels give linear methods nonlinear power.",
     "type": "text",
     "label": "",
     "section": "7.3 Support Vector Machines",
@@ -1586,7 +1586,7 @@
       37
     ],
     "kind": "summary",
-    "title": "Chapter Summary",
+    "title": "Chapter Summary (7 Trees, Ensembles and Support Vector Machines)",
     "equation": "",
     "words": 47
   },
@@ -1784,7 +1784,7 @@
   },
   {
     "id": "c111",
-    "text": "[Section 8.5 Specialised Architectures | PDF page 41 | Chapter Summary]\nChapter Summary\n• Neurons compute weighted sums followed by activations; layers of neurons form networks.\n• Hidden layers and nonlinear activations allow networks to learn complex patterns.\n• Back-propagation efficiently assigns responsibility for errors to every weight.\n• Initialisation, normalisation, residual connections and regularisation make deep networks trainable and reliable.",
+    "text": "[Section 8.5 Specialised Architectures | PDF page 41 | Chapter Summary (8 Neural Networks)]\nChapter Summary\n• Neurons compute weighted sums followed by activations; layers of neurons form networks.\n• Hidden layers and nonlinear activations allow networks to learn complex patterns.\n• Back-propagation efficiently assigns responsibility for errors to every weight.\n• Initialisation, normalisation, residual connections and regularisation make deep networks trainable and reliable.",
     "type": "text",
     "label": "",
     "section": "8.5 Specialised Architectures",
@@ -1794,7 +1794,7 @@
       41
     ],
     "kind": "summary",
-    "title": "Chapter Summary",
+    "title": "Chapter Summary (8 Neural Networks)",
     "equation": "",
     "words": 50
   },
@@ -1993,7 +1993,7 @@
   },
   {
     "id": "c124",
-    "text": "[Section 9.3 Dimensionality Reduction | PDF page 46 | Chapter Summary]\nChapter Summary\n• Clustering groups similar examples; k-means is simple and fast but assumes com- pact, round clusters.\n• Gaussian mixtures give soft, elliptical clusters and are fitted by expectation– maximisation.\n• PCA keeps the directions of greatest variation and is the standard linear dimension- ality reduction.\n• Scale features before any distance- or variance-based method.",
+    "text": "[Section 9.3 Dimensionality Reduction | PDF page 46 | Chapter Summary (9 Unsupervised Learning)]\nChapter Summary\n• Clustering groups similar examples; k-means is simple and fast but assumes com- pact, round clusters.\n• Gaussian mixtures give soft, elliptical clusters and are fitted by expectation– maximisation.\n• PCA keeps the directions of greatest variation and is the standard linear dimension- ality reduction.\n• Scale features before any distance- or variance-based method.",
     "type": "text",
     "label": "",
     "section": "9.3 Dimensionality Reduction",
@@ -2003,7 +2003,7 @@
       46
     ],
     "kind": "summary",
-    "title": "Chapter Summary",
+    "title": "Chapter Summary (9 Unsupervised Learning)",
     "equation": "",
     "words": 56
   },

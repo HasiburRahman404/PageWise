@@ -81,6 +81,25 @@ def test_label_shortcut(chunks):
     assert titles("What is the capital of France?") == []
 
 
+def test_chapter_and_section_shortcut(chunks):
+    """'chapter 1' -> intro + Chapter Summary; 'section 3.5' -> that section's text (web page contents)."""
+    fake_index = {"chunks": chunks}
+    by_id = {c["id"]: c for c in chunks}
+    chapter = [by_id[i] for i in index.label_matches(fake_index, "What does chapter 1 cover?")]
+    assert {c["kind"] for c in chapter} == {"text", "summary"} and all(c["chapter"].startswith("1 ") for c in chapter)
+    assert index.label_matches(fake_index, "Summarise chapter A")             # appendix fallback
+    section = [by_id[i] for i in index.label_matches(fake_index, "Explain section 3.5 Regularisation")]
+    assert section and all(c["section"] == "3.5 Regularisation" for c in section)
+    assert index.label_matches(fake_index, "Is Table 3.5.1 in section 3.5?")  # label + section both work
+
+
+def test_book_outline(chunks):
+    """10 chapters (1-9 + A) with their sections and first PDF pages."""
+    outline = index.book_outline(chunks)
+    assert [c["number"] for c in outline] == [str(n) for n in range(1, 10)] + ["A"]
+    assert outline[6]["sections"][0] == {"number": "7.1", "title": "Decision Trees", "page": 33}
+
+
 def test_rrf_merge():
     """A chunk ranked high in both lists beats chunks found by only one."""
     scores = index.rrf_merge([["a", "b", "c"], ["b", "d"]])
@@ -103,3 +122,24 @@ def test_text_chunks_only_span_pages_for_cut_paragraphs(chunks):
     for c in chunks:
         if c["kind"] == "text":
             assert len(c["pages"]) <= 2
+
+
+def test_chapter_questions_find_intro_and_summary(chunks):
+    """UI bug: 'What does chapter 1 cover?' said 'not in the book'. Now it gets chapter 1's intro + summary."""
+    fake_index = {"chunks": chunks}
+    by_id = {c["id"]: c for c in chunks}
+    picked = [by_id[i] for i in index.label_matches(fake_index, "What does chapter 1 cover?")]
+    assert {c["kind"] for c in picked} == {"text", "summary"}
+    assert all(c["chapter"].startswith("1 ") for c in picked)
+    summary = next(c for c in picked if c["kind"] == "summary")
+    assert "Chapter Summary (1 What Is Machine Learning?)" in summary["text"]
+    appendix = [by_id[i] for i in index.label_matches(fake_index, "Summarize the appendix")]
+    assert appendix and all(c["chapter"].startswith("A ") for c in appendix)
+    assert index.label_matches(fake_index, "What is a chapter?") == []
+
+
+def test_section_question_finds_that_section(chunks):
+    """'Explain section 3.5' (web page contents) -> text chunks of section 3.5 only."""
+    by_id = {c["id"]: c for c in chunks}
+    picked = [by_id[i] for i in index.label_matches({"chunks": chunks}, "Explain section 3.5 Regularisation.")]
+    assert picked and all(c["section"].startswith("3.5 ") for c in picked)

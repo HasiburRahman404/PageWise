@@ -1,21 +1,23 @@
 """FastAPI app. Run:  python -m uvicorn app.main:app --reload   then open http://127.0.0.1:8000/docs
 
 Endpoints:
-    POST /ask      {"question": "..."} -> {"answer": "...", "sources": [...]}
-    GET  /health   is the index loaded, is an LLM key set?
-    GET  /figures/fig_7_1_1.png   rendered figure images
+    POST /ask       {"question": "..."} -> {"answer": "...", "sources": [...]}   (the task contract)
+    POST /api/chat  same + working, assets, latency_ms, usage                   (used by the web page)
+    GET  /api/outline  chapters -> sections -> PDF page                         (web page contents)
+    GET  /health    is the index loaded, is an LLM key set?
+    GET  /          the web page;  GET /figures/fig_7_1_1.png  figure images
 """
 
 import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app import config, index, pipeline
 from app.llm import LLMError
-from app.schemas import AskRequest, AskResponse, HealthResponse
+from app.schemas import AskRequest, AskResponse, ChatResponse, HealthResponse
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("pagewise.api")
@@ -57,8 +59,11 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+STATIC_DIR = config.ROOT_DIR / "app" / "static"
 if config.FIGURES_DIR.exists():
     app.mount("/figures", StaticFiles(directory=config.FIGURES_DIR), name="figures")
+if STATIC_DIR.exists():
+    app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 
 def get_search_index() -> dict:
@@ -77,22 +82,47 @@ async def unexpected_error(_request: Request, error: Exception) -> JSONResponse:
     return JSONResponse(status_code=500, content={"detail": SERVER_ERROR})
 
 
-@app.post("/ask", response_model=AskResponse)
-def ask(body: AskRequest) -> AskResponse:
-    """Answer a question from the book. Returns only `answer` and `sources` (the task contract)."""
+def run_pipeline(raw_question: str) -> dict:
+    """Shared by /ask and /api/chat: check input (400), index (503), then answer (503 if LLM down)."""
     try:
-        question = pipeline.validate_question(body.question)   # bad input -> 400 first
+        question = pipeline.validate_question(raw_question)    # bad input -> 400 first
     except pipeline.QuestionError as error:
         raise HTTPException(status_code=400, detail=str(error))
     search_index = get_search_index()                          # no index -> 503
     try:
-        result = pipeline.answer_question(question, search_index)
+        return pipeline.answer_question(question, search_index)
     except pipeline.QuestionError as error:
         raise HTTPException(status_code=400, detail=str(error))
     except LLMError as error:
         log.error("LLM error: %s", error)
         raise HTTPException(status_code=503, detail=LLM_NOT_AVAILABLE)
+
+
+@app.post("/ask", response_model=AskResponse)
+def ask(body: AskRequest) -> AskResponse:
+    """Answer a question from the book. Returns only `answer` and `sources` (the task contract)."""
+    result = run_pipeline(body.question)
     return AskResponse(answer=result["answer"], sources=result["sources"])
+
+
+@app.post("/api/chat", response_model=ChatResponse)
+def chat(body: AskRequest) -> ChatResponse:
+    """Same answer as /ask, plus the calculation working, figure/table assets, speed and tokens."""
+    result = run_pipeline(body.question)
+    return ChatResponse(answer=result["answer"], sources=result["sources"], working=result["working"],
+                        assets=result["assets"], latency_ms=result["latency_ms"], usage=result["usage"])
+
+
+@app.get("/api/outline")
+def outline() -> dict:
+    """The book's contents (chapters and sections with their first PDF page), from the index."""
+    return {"chapters": index.book_outline(get_search_index()["chunks"])}
+
+
+@app.get("/", include_in_schema=False)
+def web_page() -> FileResponse:
+    """The chat web page (bonus)."""
+    return FileResponse(STATIC_DIR / "index.html")
 
 
 @app.get("/health", response_model=HealthResponse)

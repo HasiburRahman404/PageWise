@@ -90,7 +90,7 @@ def make_units(blocks: list[dict], formulas: dict) -> list[dict]:
                 unit["title"] = block["text"]                   # "Worked Example: A medical test"
                 followers = blocks[i + 1:i + 2]                 # the box body is the next block
             else:
-                unit["title"] = "Chapter Summary"
+                unit["title"] = f"Chapter Summary ({block['chapter']})"   # names its chapter
                 followers = []
                 for nxt in blocks[i + 1:]:                      # bullets until the next heading
                     if nxt["kind"] == "heading":
