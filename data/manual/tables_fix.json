@@ -1,0 +1,10 @@
+{
+  "5.3.1": {
+    "reason": "Confusion matrix with merged header cells ('Predicted' over two columns, 'Actual' over two rows). find_tables() puts 'Positive' and 'Negative' into one cell. Written by hand from PDF page 25.",
+    "header": ["", "Predicted Positive", "Predicted Negative"],
+    "rows": [
+      ["Actual Positive", "True positive (TP)", "False negative (FN)"],
+      ["Actual Negative", "False positive (FP)", "True negative (TN)"]
+    ]
+  }
+}

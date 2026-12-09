@@ -1,6 +1,6 @@
 """Reads the PDF and turns every page into text blocks that know their chapter and section.
 
-Phase P1: text + headings only. Tables (P2) and figures (P3) come later.
+P1: text + headings.  P2: tables (rows and columns kept together).  P3 (later): figures.
 """
 
 import json
@@ -25,6 +25,13 @@ FIRST_BODY_PAGE = 5          # pages 1-4 = cover, preface, contents
 
 # "7.1 Decision Trees", "7.1Decision Trees" or "A.1 Algorithm ..."
 SECTION_RE = re.compile(r"^((?:\d+|A)\.\d+)\s*(.*)$")
+# "Table 3.5.1." at the start of a caption
+TABLE_CAPTION_RE = re.compile(r"^Table ((?:\d+|A)\.\d+\.\d+)\.\s*(.*)$")
+EXPECTED_TABLES = 15
+# Real compound words that the book happens to break at a line end ("long-" / "term").
+# For these we keep the hyphen; for all other line-end hyphens we remove it ("re-" + "gression").
+KEEP_HYPHEN_WORDS = {"long-term", "high-dimensional", "low-dimensional", "medium-sized"}
+
 # numbered equation at the end of a line, e.g. "... P(evidence)  (2.2.1)"
 EQUATION_RE = re.compile(r"\((\d+\.\d+\.\d+)\)\s*\.?\s*$")
 
@@ -221,15 +228,200 @@ def list_sections(blocks: list[dict]) -> list[tuple[str, int]]:
     return [(b["section"], b["page"]) for b in blocks if b["kind"] == "heading"]
 
 
-def save_blocks(blocks: list[dict], path: Path = config.BLOCKS_JSON) -> None:
-    """Write the blocks to JSON (UTF-8, readable)."""
+# ---------------------------------------------------------------------------
+# P2: tables
+# ---------------------------------------------------------------------------
+
+def join_wrapped(first: str, second: str) -> str:
+    """Join two pieces of a cell that was wrapped onto two lines."""
+    first, second = (first or "").strip(), (second or "").strip()
+    if not first:
+        return second
+    if not second:
+        return first
+    if first.endswith("–"):  # en dash at a line end: "expectation–" + "maximisation"
+        return first + second
+    if first.endswith("-"):
+        word = (first.split()[-1] + second.split()[0]).lower().strip(",.;")
+        if word in KEEP_HYPHEN_WORDS:
+            return first + second            # "long-" + "term" -> "long-term"
+        return first[:-1] + second           # "re-" + "gression" -> "regression"
+    return first + " " + second
+
+
+def merge_spare_columns(rows: list[list[str]]) -> list[list[str]]:
+    """Merge a column that is empty in every row except the header into its left neighbour.
+
+    Example: Table A.1.1 header "Scales" | "to" | ... where "to" got its own column.
+    """
+    rows = [list(r) for r in rows]
+    for col in range(len(rows[0]) - 1, 0, -1):
+        if rows[0][col] and all(not r[col] for r in rows[1:]):
+            for r in rows:
+                r[col - 1] = join_wrapped(r[col - 1], r[col])
+                del r[col]
+    return rows
+
+
+def merge_wrapped_rows(rows: list[list[str]]) -> list[list[str]]:
+    """Merge rows that are only the second line of a wrapped row into the row above.
+
+    A "real" column is filled in most rows. A row with an empty cell in a real
+    column is a continuation line (e.g. "" | "labels" | "new cases" | ...).
+    """
+    real_cols = [c for c in range(len(rows[0]))
+                 if sum(bool(r[c]) for r in rows) > len(rows) / 2]
+    merged = [rows[0]]
+    for row in rows[1:]:
+        if any(not row[c] for c in real_cols):
+            merged[-1] = [join_wrapped(a, b) for a, b in zip(merged[-1], row)]
+        else:
+            merged.append(row)
+    return merged
+
+
+def clean_table(raw_rows: list[list]) -> tuple[list[str], list[list[str]]]:
+    """Turn raw find_tables() cells into (header, rows) with wrapped cells fixed."""
+    rows = [[" ".join((cell or "").split()) for cell in row] for row in raw_rows]
+    rows = merge_spare_columns(rows)
+    rows = merge_wrapped_rows(rows)
+    return rows[0], rows[1:]
+
+
+def to_markdown(header: list[str], rows: list[list[str]]) -> str:
+    """Make a Markdown table (the LLM and the web page can both read it)."""
+    def line(cells: list[str]) -> str:
+        return "| " + " | ".join(c.replace("|", "/") for c in cells) + " |"
+    lines = [line(header), "|" + "---|" * len(header)]
+    lines += [line(r) for r in rows]
+    return "\n".join(lines)
+
+
+def find_table_below(page: pymupdf.Page, caption_bbox: list[float]):
+    """Find the table right below a caption (captions are ABOVE tables in this book)."""
+    for strategy in ("lines", "text"):
+        found = page.find_tables(strategy=strategy).tables
+        below = [t for t in found if t.bbox[1] >= caption_bbox[1] - 2]
+        if below:
+            return min(below, key=lambda t: t.bbox[1] - caption_bbox[3])
+    return None
+
+
+def load_table_fixes(path: Path = config.TABLES_FIX_JSON) -> dict:
+    """Read hand-written tables (for tables the code cannot read well)."""
+    if not path.exists():
+        return {}
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def extract_tables(doc: pymupdf.Document, blocks: list[dict]) -> list[dict]:
+    """Find every table: link it to its caption, section and page, and clean the cells."""
+    fixes = load_table_fixes()
+    tables = []
+    for block in blocks:
+        match = TABLE_CAPTION_RE.match(block["text"]) if block["kind"] == "table_caption" else None
+        if not match:
+            continue
+        number, caption = match.group(1), match.group(2).strip()
+        page = doc[block["page"] - 1]
+        found = find_table_below(page, block["bbox"])
+        bbox = [round(v, 1) for v in found.bbox] if found else None
+
+        if number in fixes:                      # hand-written version wins
+            header, rows = fixes[number]["header"], fixes[number]["rows"]
+            source = "manual"
+        elif found is not None:
+            header, rows = clean_table(found.extract())
+            source = "auto"
+        else:
+            header, rows, source = [], [], "missing"
+
+        tables.append({
+            "label": f"Table {number}",
+            "number": number,
+            "caption": caption,
+            "chapter": block["chapter"],
+            "section": block["section"],
+            "page": block["page"],
+            "caption_bbox": block["bbox"],
+            "bbox": bbox,
+            "header": header,
+            "rows": rows,
+            "markdown": to_markdown(header, rows) if header else "",
+            "source": source,
+        })
+    return tables
+
+
+def validate_tables(tables: list[dict]) -> list[str]:
+    """Return a list of problems (empty list = all good)."""
+    problems = []
+    if len(tables) != EXPECTED_TABLES:
+        problems.append(f"Expected {EXPECTED_TABLES} tables, found {len(tables)}")
+    for t in tables:
+        if not t["rows"]:
+            problems.append(f"{t['label']}: no rows")
+        if sum(bool(h) for h in t["header"]) < 2:
+            problems.append(f"{t['label']}: header looks wrong {t['header']}")
+        if any(len(r) != len(t["header"]) for r in t["rows"]):
+            problems.append(f"{t['label']}: rows have a different number of cells than the header")
+    return problems
+
+
+def _inside(inner: list[float], outer: list[float], margin: float = 3.0) -> bool:
+    """True if the centre of box `inner` lies inside box `outer` (plus a small margin)."""
+    cx, cy = (inner[0] + inner[2]) / 2, (inner[1] + inner[3]) / 2
+    return (outer[0] - margin <= cx <= outer[2] + margin
+            and outer[1] - margin <= cy <= outer[3] + margin)
+
+
+def replace_table_blocks(blocks: list[dict], tables: list[dict]) -> list[dict]:
+    """Remove the flat table text from blocks and put ONE table block where the caption was.
+
+    This way the table is not stored twice, and its rows stay together.
+    """
+    by_caption = {(t["page"], tuple(t["caption_bbox"])): t for t in tables}
+    result = []
+    for block in blocks:
+        table = by_caption.get((block["page"], tuple(block["bbox"])))
+        if block["kind"] == "table_caption" and table:
+            result.append({
+                "id": block["id"],
+                "page": table["page"],
+                "chapter": table["chapter"],
+                "section": table["section"],
+                "kind": "table",
+                "label": table["label"],
+                "text": f"{table['label']}. {table['caption']}\n\n{table['markdown']}",
+                "font_size": block["font_size"],
+                "bbox": table["bbox"] or block["bbox"],
+            })
+            continue
+        in_a_table = any(t["bbox"] and t["page"] == block["page"] and _inside(block["bbox"], t["bbox"])
+                         for t in tables)
+        if not in_a_table:
+            result.append(block)
+    return result
+
+
+def save_json(data, path: Path) -> None:
+    """Write data to a JSON file (UTF-8, readable)."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(blocks, ensure_ascii=False, indent=2), encoding="utf-8")
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def extract_all(doc: pymupdf.Document) -> tuple[list[dict], list[dict]]:
+    """Run every extraction step and return (blocks, tables)."""
+    blocks = extract_blocks(doc)
+    tables = extract_tables(doc, blocks)
+    blocks = replace_table_blocks(blocks, tables)
+    return blocks, tables
 
 
 def run(pdf_path: Path = config.PDF_PATH) -> list[dict]:
-    """Open the PDF, extract the blocks and save blocks.json."""
+    """Open the PDF, extract everything, save blocks.json + tables.json, return the blocks."""
     doc = open_pdf(pdf_path)
-    blocks = extract_blocks(doc)
-    save_blocks(blocks)
+    blocks, tables = extract_all(doc)
+    save_json(blocks, config.BLOCKS_JSON)
+    save_json(tables, config.TABLES_JSON)
     return blocks

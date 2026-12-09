@@ -439,44 +439,15 @@
     "page": 6,
     "chapter": "1 What Is Machine Learning?",
     "section": "1.2 Data, Features and Targets",
-    "kind": "table_caption",
-    "text": "Table 1.2.1. A toy housing dataset. Each row is one example; the last column is the target.",
+    "kind": "table",
+    "label": "Table 1.2.1",
+    "text": "Table 1.2.1. A toy housing dataset. Each row is one example; the last column is the target.\n\n| House | Area (m2) | Bedrooms | Age (years) | Distance to centre (km) | Price ($1000) |\n|---|---|---|---|---|---|\n| 1 | 82 | 2 | 15 | 6.5 | 210 |\n| 2 | 120 | 3 | 4 | 9.0 | 345 |\n| 3 | 65 | 1 | 32 | 2.1 | 190 |\n| 4 | 150 | 4 | 10 | 14.2 | 360 |\n| 5 | 98 | 3 | 22 | 4.8 | 268 |",
     "font_size": 9.0,
     "bbox": [
-      71.2,
-      55.5,
-      425.3,
-      64.6
-    ]
-  },
-  {
-    "id": "b0030",
-    "page": 6,
-    "chapter": "1 What Is Machine Learning?",
-    "section": "1.2 Data, Features and Targets",
-    "kind": "text",
-    "text": "House Area (m2) Bedrooms Age (years) Distance to centre (km) Price ($1000)",
-    "font_size": 10.0,
-    "bbox": [
       55.8,
-      78.9,
+      79.1,
       441.0,
-      90.7
-    ]
-  },
-  {
-    "id": "b0031",
-    "page": 6,
-    "chapter": "1 What Is Machine Learning?",
-    "section": "1.2 Data, Features and Targets",
-    "kind": "text",
-    "text": "1 82 2 15 6.5 210 2 120 3 4 9.0 345 3 65 1 32 2.1 190 4 150 4 10 14.2 360 5 98 3 22 4.8 268",
-    "font_size": 10.0,
-    "bbox": [
-      67.6,
-      98.3,
-      441.0,
-      158.5
+      155.9
     ]
   },
   {
@@ -634,147 +605,13 @@
     "page": 7,
     "chapter": "1 What Is Machine Learning?",
     "section": "1.3 Types of Learning",
-    "kind": "table_caption",
-    "text": "Table 1.3.1. The main learning paradigms at a glance.",
-    "font_size": 9.0,
-    "bbox": [
-      149.6,
-      92.4,
-      361.3,
-      101.5
-    ]
-  },
-  {
-    "id": "b0043",
-    "page": 7,
-    "chapter": "1 What Is Machine Learning?",
-    "section": "1.3 Types of Learning",
-    "kind": "text",
-    "text": "Paradigm Training signal Typical goal Example algorithms",
+    "kind": "table",
+    "label": "Table 1.3.1",
+    "text": "Table 1.3.1. The main learning paradigms at a glance.\n\n| Paradigm | Training signal | Typical goal | Example algorithms |\n|---|---|---|---|\n| Supervised | Inputs with correct labels | Predict labels for new cases | Linear and logistic regression, trees, SVM, neural networks |\n| Unsupervised | Inputs only | Discover hidden structure | k-means, Gaussian mixtures, PCA |\n| Reinforcement | Rewards from actions | Maximise long-term reward | Q-learning, policy-gradient methods |\n| Self-supervised | Labels derived from the data itself | Learn reusable representations | Masked-word prediction, contrastive learning |",
     "font_size": 9.0,
     "bbox": [
       71.8,
-      117.6,
-      400.3,
-      126.6
-    ]
-  },
-  {
-    "id": "b0044",
-    "page": 7,
-    "chapter": "1 What Is Machine Learning?",
-    "section": "1.3 Types of Learning",
-    "kind": "text",
-    "text": "Supervised Inputs with correct labels",
-    "font_size": 9.0,
-    "bbox": [
-      71.8,
-      134.0,
-      222.7,
-      154.6
-    ]
-  },
-  {
-    "id": "b0045",
-    "page": 7,
-    "chapter": "1 What Is Machine Learning?",
-    "section": "1.3 Types of Learning",
-    "kind": "text",
-    "text": "Predict labels for new cases",
-    "font_size": 9.1,
-    "bbox": [
-      234.6,
-      134.0,
-      308.5,
-      154.6
-    ]
-  },
-  {
-    "id": "b0046",
-    "page": 7,
-    "chapter": "1 What Is Machine Learning?",
-    "section": "1.3 Types of Learning",
-    "kind": "text",
-    "text": "Linear and logistic regression, trees, SVM, neural networks Unsupervised Inputs only Discover hidden structure",
-    "font_size": 9.0,
-    "bbox": [
-      71.8,
-      134.1,
-      440.5,
-      177.6
-    ]
-  },
-  {
-    "id": "b0047",
-    "page": 7,
-    "chapter": "1 What Is Machine Learning?",
-    "section": "1.3 Types of Learning",
-    "kind": "text",
-    "text": "k-means, Gaussian mixtures, PCA Reinforcement Rewards from ac- tions",
-    "font_size": 9.1,
-    "bbox": [
-      71.8,
-      157.0,
-      440.5,
-      200.6
-    ]
-  },
-  {
-    "id": "b0048",
-    "page": 7,
-    "chapter": "1 What Is Machine Learning?",
-    "section": "1.3 Types of Learning",
-    "kind": "text",
-    "text": "Maximise long- term reward",
-    "font_size": 9.1,
-    "bbox": [
-      234.6,
-      180.1,
-      309.8,
-      200.6
-    ]
-  },
-  {
-    "id": "b0049",
-    "page": 7,
-    "chapter": "1 What Is Machine Learning?",
-    "section": "1.3 Types of Learning",
-    "kind": "text",
-    "text": "Q-learning, policy-gradient methods Self-supervised Labels derived from the data itself",
-    "font_size": 9.1,
-    "bbox": [
-      71.8,
-      180.1,
-      439.4,
-      223.6
-    ]
-  },
-  {
-    "id": "b0050",
-    "page": 7,
-    "chapter": "1 What Is Machine Learning?",
-    "section": "1.3 Types of Learning",
-    "kind": "text",
-    "text": "Learn reusable rep- resentations",
-    "font_size": 8.9,
-    "bbox": [
-      234.6,
-      203.2,
-      309.8,
-      223.6
-    ]
-  },
-  {
-    "id": "b0051",
-    "page": 7,
-    "chapter": "1 What Is Machine Learning?",
-    "section": "1.3 Types of Learning",
-    "kind": "text",
-    "text": "Masked-word prediction, con- trastive learning",
-    "font_size": 9.0,
-    "bbox": [
-      320.3,
-      203.1,
+      117.5,
       440.8,
       223.6
     ]
@@ -2464,42 +2301,13 @@
     "page": 13,
     "chapter": "2 Foundations: Data, Probability and Optimisation",
     "section": "2.3 Optimisation",
-    "kind": "table_caption",
-    "text": "Table 2.3.1. Optimisation methods compared.",
+    "kind": "table",
+    "label": "Table 2.3.1",
+    "text": "Table 2.3.1. Optimisation methods compared.\n\n| Method | Cost per step | Stability | Typical use |\n|---|---|---|---|\n| Batch gradient descent | whole dataset | very smooth | small, convex problems |\n| Stochastic (SGD) | one example | noisy | streaming or very large data |\n| Mini-batch SGD | small batch | balanced | standard for neural networks |\n| SGD with momentum | small batch | smoother | deep networks, long valleys |\n| Adam | small batch | robust default | most deep-learning applications |",
     "font_size": 9.0,
     "bbox": [
-      164.9,
-      575.3,
-      346.0,
-      584.4
-    ]
-  },
-  {
-    "id": "b0165",
-    "page": 13,
-    "chapter": "2 Foundations: Data, Probability and Optimisation",
-    "section": "2.3 Optimisation",
-    "kind": "text",
-    "text": "Method Cost per step Stability Typical use",
-    "font_size": 8.0,
-    "bbox": [
       67.6,
-      600.1,
-      364.1,
-      608.1
-    ]
-  },
-  {
-    "id": "b0166",
-    "page": 13,
-    "chapter": "2 Foundations: Data, Probability and Optimisation",
-    "section": "2.3 Optimisation",
-    "kind": "text",
-    "text": "Batch gradient descent whole dataset very smooth small, convex problems Stochastic (SGD) one example noisy streaming or very large data Mini-batch SGD small batch balanced standard for neural networks SGD with momentum small batch smoother deep networks, long valleys Adam small batch robust default most deep-learning applications",
-    "font_size": 8.0,
-    "bbox": [
-      67.6,
-      615.0,
+      600.0,
       438.2,
       662.8
     ]
@@ -3604,42 +3412,13 @@
     "page": 18,
     "chapter": "3 Linear Models for Regression",
     "section": "3.5 Regularisation",
-    "kind": "table_caption",
-    "text": "Table 3.5.1. Ordinary, ridge and lasso regression compared.",
-    "font_size": 9.0,
-    "bbox": [
-      130.6,
-      346.0,
-      365.9,
-      355.0
-    ]
-  },
-  {
-    "id": "b0241",
-    "page": 18,
-    "chapter": "3 Linear Models for Regression",
-    "section": "3.5 Regularisation",
-    "kind": "text",
-    "text": "Ordinary least squares Ridge Lasso",
-    "font_size": 9.0,
-    "bbox": [
-      175.6,
-      371.1,
-      406.8,
-      380.1
-    ]
-  },
-  {
-    "id": "b0242",
-    "page": 18,
-    "chapter": "3 Linear Models for Regression",
-    "section": "3.5 Regularisation",
-    "kind": "text",
-    "text": "Penalty on weights none sum of squares sum of absolute values Direct formula available yes yes no Sets weights exactly to zero no no yes Handles correlated features poorly well keeps one, drops others Main benefit simplicity stability feature selection",
+    "kind": "table",
+    "label": "Table 3.5.1",
+    "text": "Table 3.5.1. Ordinary, ridge and lasso regression compared.\n\n|  | Ordinary least squares | Ridge | Lasso |\n|---|---|---|---|\n| Penalty on weights | none | sum of squares | sum of absolute values |\n| Direct formula available | yes | yes | no |\n| Sets weights exactly to zero | no | no | yes |\n| Handles correlated features | poorly | well | keeps one, drops others |\n| Main benefit | simplicity | stability | feature selection |",
     "font_size": 9.0,
     "bbox": [
       54.3,
-      387.6,
+      371.0,
       442.5,
       442.6
     ]
@@ -4594,103 +4373,14 @@
     "page": 22,
     "chapter": "4 Linear Models for Classification",
     "section": "4.4 Generative and Discriminative Approaches",
-    "kind": "table_caption",
-    "text": "Table 4.4.1. Generative versus discriminative classification.",
+    "kind": "table",
+    "label": "Table 4.4.1",
+    "text": "Table 4.4.1. Generative versus discriminative classification.\n\n|  | Generative | Discriminative |\n|---|---|---|\n| What it learns | how each class produces data | where the class boundary lies |\n| Examples | Naïve Bayes, discriminant analysis | logistic regression, SVM, neural nets |\n| With little data | often better | may overfit |\n| With lots of data | limited by its assumptions | usually more accurate |\n| Can create new examples | yes | no |\n| Missing feature values | handled naturally | need filling in first |",
     "font_size": 9.0,
-    "bbox": [
-      131.2,
-      423.3,
-      365.3,
-      432.4
-    ]
-  },
-  {
-    "id": "b0307",
-    "page": 22,
-    "chapter": "4 Linear Models for Classification",
-    "section": "4.4 Generative and Discriminative Approaches",
-    "kind": "text",
-    "text": "Generative Discriminative",
-    "font_size": 9.0,
-    "bbox": [
-      186.0,
-      448.5,
-      367.2,
-      457.5
-    ]
-  },
-  {
-    "id": "b0308",
-    "page": 22,
-    "chapter": "4 Linear Models for Classification",
-    "section": "4.4 Generative and Discriminative Approaches",
-    "kind": "text",
-    "text": "What it learns how each class produces data",
-    "font_size": 9.0,
-    "bbox": [
-      77.7,
-      464.9,
-      296.6,
-      485.5
-    ]
-  },
-  {
-    "id": "b0309",
-    "page": 22,
-    "chapter": "4 Linear Models for Classification",
-    "section": "4.4 Generative and Discriminative Approaches",
-    "kind": "text",
-    "text": "where the class boundary lies Examples Naïve Bayes, discriminant analysis",
-    "font_size": 9.1,
-    "bbox": [
-      77.7,
-      464.9,
-      419.4,
-      508.5
-    ]
-  },
-  {
-    "id": "b0310",
-    "page": 22,
-    "chapter": "4 Linear Models for Classification",
-    "section": "4.4 Generative and Discriminative Approaches",
-    "kind": "text",
-    "text": "yes no",
-    "font_size": 9.0,
-    "bbox": [
-      186.0,
-      534.0,
-      318.7,
-      543.0
-    ]
-  },
-  {
-    "id": "b0311",
-    "page": 22,
-    "chapter": "4 Linear Models for Classification",
-    "section": "4.4 Generative and Discriminative Approaches",
-    "kind": "text",
-    "text": "logistic regression, SVM, neural nets With little data often better may overfit With lots of data limited by its assumptions usually more accurate Can create new exam- ples",
-    "font_size": 9.1,
     "bbox": [
       77.4,
-      487.9,
+      448.6,
       420.2,
-      554.5
-    ]
-  },
-  {
-    "id": "b0312",
-    "page": 22,
-    "chapter": "4 Linear Models for Classification",
-    "section": "4.4 Generative and Discriminative Approaches",
-    "kind": "text",
-    "text": "Missing feature values handled naturally need filling in first",
-    "font_size": 9.0,
-    "bbox": [
-      77.7,
-      557.1,
-      381.5,
       566.0
     ]
   },
@@ -5209,58 +4899,14 @@
     "page": 25,
     "chapter": "5 Model Evaluation and Selection",
     "section": "5.3 Measuring Classification Performance",
-    "kind": "table_caption",
-    "text": "Table 5.3.1. The binary confusion matrix.",
+    "kind": "table",
+    "label": "Table 5.3.1",
+    "text": "Table 5.3.1. The binary confusion matrix.\n\n|  | Predicted Positive | Predicted Negative |\n|---|---|---|\n| Actual Positive | True positive (TP) | False negative (FN) |\n| Actual Negative | False positive (FP) | True negative (TN) |",
     "font_size": 9.0,
     "bbox": [
-      174.2,
-      537.4,
-      336.7,
-      546.5
-    ]
-  },
-  {
-    "id": "b0348",
-    "page": 25,
-    "chapter": "5 Model Evaluation and Selection",
-    "section": "5.3 Measuring Classification Performance",
-    "kind": "text",
-    "text": "Predicted Positive Negative",
-    "font_size": 10.0,
-    "bbox": [
-      225.2,
-      558.9,
-      357.8,
-      581.5
-    ]
-  },
-  {
-    "id": "b0349",
-    "page": 25,
-    "chapter": "5 Model Evaluation and Selection",
-    "section": "5.3 Measuring Classification Performance",
-    "kind": "text",
-    "text": "Positive True positive (TP) False negative (FN) Negative False positive (FP) True negative (TN)",
-    "font_size": 10.0,
-    "bbox": [
-      149.9,
-      584.1,
+      130.7,
+      559.0,
       380.5,
-      606.6
-    ]
-  },
-  {
-    "id": "b0350",
-    "page": 25,
-    "chapter": "5 Model Evaluation and Selection",
-    "section": "5.3 Measuring Classification Performance",
-    "kind": "text",
-    "text": "Actual",
-    "font_size": 10.0,
-    "bbox": [
-      130.6,
-      584.9,
-      140.6,
       614.8
     ]
   },
@@ -5344,42 +4990,13 @@
     "page": 26,
     "chapter": "5 Model Evaluation and Selection",
     "section": "5.3 Measuring Classification Performance",
-    "kind": "table_caption",
-    "text": "Table 5.3.2. Classification measures derived from the confusion matrix.",
-    "font_size": 9.0,
-    "bbox": [
-      107.6,
-      229.2,
-      388.9,
-      238.2
-    ]
-  },
-  {
-    "id": "b0357",
-    "page": 26,
-    "chapter": "5 Model Evaluation and Selection",
-    "section": "5.3 Measuring Classification Performance",
-    "kind": "text",
-    "text": "Measure Calculation Question answered",
+    "kind": "table",
+    "label": "Table 5.3.2",
+    "text": "Table 5.3.2. Classification measures derived from the confusion matrix.\n\n| Measure | Calculation | Question answered |\n|---|---|---|\n| Accuracy | (TP + TN) / all | What fraction is correct? |\n| Precision | TP / (TP + FP) | How reliable are the alarms? |\n| Recall | TP / (TP + FN) | How many positives were found? |\n| Specificity | TN / (TN + FP) | How many negatives were cleared? |\n| F1 score | harmonic mean of precision and recall | Balance of the two |",
     "font_size": 9.0,
     "bbox": [
       69.7,
       254.3,
-      362.9,
-      263.3
-    ]
-  },
-  {
-    "id": "b0358",
-    "page": 26,
-    "chapter": "5 Model Evaluation and Selection",
-    "section": "5.3 Measuring Classification Performance",
-    "kind": "text",
-    "text": "Accuracy (TP + TN) / all What fraction is correct? Precision TP / (TP + FP) How reliable are the alarms? Recall TP / (TP + FN) How many positives were found? Specificity TN / (TN + FP) How many negatives were cleared? F1 score harmonic mean of precision and recall Balance of the two",
-    "font_size": 9.0,
-    "bbox": [
-      69.7,
-      270.8,
       427.1,
       325.8
     ]
@@ -5929,87 +5546,13 @@
     "page": 28,
     "chapter": "5 Model Evaluation and Selection",
     "section": "5.5 Diagnosing Problems",
-    "kind": "table_caption",
-    "text": "Table 5.5.1. Reading training and validation errors.",
-    "font_size": 9.0,
-    "bbox": [
-      147.0,
-      55.5,
-      349.5,
-      64.6
-    ]
-  },
-  {
-    "id": "b0396",
-    "page": 28,
-    "chapter": "5 Model Evaluation and Selection",
-    "section": "5.5 Diagnosing Problems",
-    "kind": "text",
-    "text": "Diagnosis Remedies",
-    "font_size": 9.0,
-    "bbox": [
-      213.3,
-      80.7,
-      334.8,
-      89.6
-    ]
-  },
-  {
-    "id": "b0397",
-    "page": 28,
-    "chapter": "5 Model Evaluation and Selection",
-    "section": "5.5 Diagnosing Problems",
-    "kind": "text",
-    "text": "Training error Validation error",
+    "kind": "table",
+    "label": "Table 5.5.1",
+    "text": "Table 5.5.1. Reading training and validation errors.\n\n| Training error | Validation error | Diagnosis | Remedies |\n|---|---|---|---|\n| High | High | Underfitting (high bias) | richer features, more flexible model, less regularisation, longer training |\n| Low | High | Overfitting (high variance) | more data, regularisation, simpler model, early stopping, augmentation |\n| Low | Low and close | Good fit | confirm once on the test set |",
     "font_size": 9.0,
     "bbox": [
       70.3,
       80.6,
-      183.6,
-      101.2
-    ]
-  },
-  {
-    "id": "b0398",
-    "page": 28,
-    "chapter": "5 Model Evaluation and Selection",
-    "section": "5.5 Diagnosing Problems",
-    "kind": "text",
-    "text": "High High Underfitting (high bias)",
-    "font_size": 9.0,
-    "bbox": [
-      70.3,
-      108.6,
-      263.9,
-      129.2
-    ]
-  },
-  {
-    "id": "b0399",
-    "page": 28,
-    "chapter": "5 Model Evaluation and Selection",
-    "section": "5.5 Diagnosing Problems",
-    "kind": "text",
-    "text": "richer features, more flexible model, less regularisation, longer training Low High Overfitting (high variance)",
-    "font_size": 9.1,
-    "bbox": [
-      70.3,
-      108.6,
-      426.7,
-      163.7
-    ]
-  },
-  {
-    "id": "b0400",
-    "page": 28,
-    "chapter": "5 Model Evaluation and Selection",
-    "section": "5.5 Diagnosing Problems",
-    "kind": "text",
-    "text": "more data, regularisation, simpler model, early stopping, augmenta- tion Low Low and close Good fit confirm once on the test set",
-    "font_size": 8.9,
-    "bbox": [
-      70.3,
-      143.3,
       428.0,
       186.7
     ]
@@ -6304,44 +5847,15 @@
     "page": 30,
     "chapter": "6 Nearest Neighbours and Naïve Bayes",
     "section": "6.1 k-Nearest Neighbours",
-    "kind": "table_caption",
-    "text": "Table 6.1.1. Common distance measures and where they are used.",
-    "font_size": 9.0,
-    "bbox": [
-      117.6,
-      119.6,
-      378.9,
-      128.7
-    ]
-  },
-  {
-    "id": "b0421",
-    "page": 30,
-    "chapter": "6 Nearest Neighbours and Naïve Bayes",
-    "section": "6.1 k-Nearest Neighbours",
-    "kind": "text",
-    "text": "Distance Idea Typical use",
+    "kind": "table",
+    "label": "Table 6.1.1",
+    "text": "Table 6.1.1. Common distance measures and where they are used.\n\n| Distance | Idea | Typical use |\n|---|---|---|\n| Euclidean | straight-line distance | continuous measurements |\n| Manhattan | sum of differences along each axis | grid-like data, robustness to outliers |\n| Cosine | difference in direction only | documents, word and image embeddings |\n| Hamming | number of positions that differ | binary codes, categorical data |",
     "font_size": 9.0,
     "bbox": [
       77.7,
-      144.8,
-      361.5,
-      153.8
-    ]
-  },
-  {
-    "id": "b0422",
-    "page": 30,
-    "chapter": "6 Nearest Neighbours and Naïve Bayes",
-    "section": "6.1 k-Nearest Neighbours",
-    "kind": "text",
-    "text": "Euclidean straight-line distance continuous measurements Manhattan sum of differences along each axis grid-like data, robustness to outliers Cosine difference in direction only documents, word and im- age embeddings Hamming number of positions that differ binary codes, categorical data",
-    "font_size": 9.0,
-    "bbox": [
-      77.7,
-      161.3,
+      144.7,
       420.6,
-      239.3
+      236.9
     ]
   },
   {
@@ -6574,42 +6088,13 @@
     "page": 31,
     "chapter": "6 Nearest Neighbours and Naïve Bayes",
     "section": "6.2 Naïve Bayes",
-    "kind": "table_caption",
-    "text": "Table 6.2.1. k-nearest neighbours versus Naïve Bayes.",
-    "font_size": 9.0,
-    "bbox": [
-      149.4,
-      439.8,
-      361.6,
-      449.0
-    ]
-  },
-  {
-    "id": "b0439",
-    "page": 31,
-    "chapter": "6 Nearest Neighbours and Naïve Bayes",
-    "section": "6.2 Naïve Bayes",
-    "kind": "text",
-    "text": "k-NN Naïve Bayes",
-    "font_size": 9.0,
-    "bbox": [
-      220.6,
-      464.9,
-      394.9,
-      474.0
-    ]
-  },
-  {
-    "id": "b0440",
-    "page": 31,
-    "chapter": "6 Nearest Neighbours and Naïve Bayes",
-    "section": "6.2 Naïve Bayes",
-    "kind": "text",
-    "text": "Training effort none (stores data) one pass of counting Prediction effort high (compares with all data) very low Main assumption similar inputs, similar outputs features independent within class Needs feature scaling yes no Many features struggles handles well Typical strength flexible boundaries text classification",
+    "kind": "table",
+    "label": "Table 6.2.1",
+    "text": "Table 6.2.1. k-nearest neighbours versus Naïve Bayes.\n\n|  | k-NN | Naïve Bayes |\n|---|---|---|\n| Training effort | none (stores data) | one pass of counting |\n| Prediction effort | high (compares with all data) | very low |\n| Main assumption | similar inputs, similar outputs | features independent within class |\n| Needs feature scaling | yes | no |\n| Many features | struggles | handles well |\n| Typical strength | flexible boundaries | text classification |",
     "font_size": 9.0,
     "bbox": [
       74.2,
-      481.6,
+      464.9,
       437.0,
       548.1
     ]
@@ -7459,42 +6944,13 @@
     "page": 35,
     "chapter": "7 Trees, Ensembles and Support Vector Machines",
     "section": "7.2 Ensemble Methods",
-    "kind": "table_caption",
-    "text": "Table 7.2.1. Bagging versus boosting.",
-    "font_size": 9.0,
-    "bbox": [
-      181.8,
-      287.3,
-      329.1,
-      296.4
-    ]
-  },
-  {
-    "id": "b0498",
-    "page": 35,
-    "chapter": "7 Trees, Ensembles and Support Vector Machines",
-    "section": "7.2 Ensemble Methods",
-    "kind": "text",
-    "text": "Bagging / random forest Gradient boosting",
-    "font_size": 9.0,
-    "bbox": [
-      165.8,
-      312.5,
-      383.2,
-      321.4
-    ]
-  },
-  {
-    "id": "b0499",
-    "page": 35,
-    "chapter": "7 Trees, Ensembles and Support Vector Machines",
-    "section": "7.2 Ensemble Methods",
-    "kind": "text",
-    "text": "How learners are trained independently, in parallel one after another Typical base learner deep trees shallow trees Mainly reduces variance bias Risk of overfitting low higher; needs early stopping Key settings number of trees, features per split number of trees, depth, learning rate",
+    "kind": "table",
+    "label": "Table 7.2.1",
+    "text": "Table 7.2.1. Bagging versus boosting.\n\n|  | Bagging / random forest | Gradient boosting |\n|---|---|---|\n| How learners are trained | independently, in parallel | one after another |\n| Typical base learner | deep trees | shallow trees |\n| Mainly reduces | variance | bias |\n| Risk of overfitting | low | higher; needs early stopping |\n| Key settings | number of trees, features per split | number of trees, depth, learning rate |",
     "font_size": 9.0,
     "bbox": [
       54.8,
-      329.0,
+      312.4,
       456.4,
       384.0
     ]
@@ -7939,119 +7395,15 @@
     "page": 36,
     "chapter": "7 Trees, Ensembles and Support Vector Machines",
     "section": "7.3 Support Vector Machines",
-    "kind": "table_caption",
-    "text": "Table 7.3.1. Common kernels.",
-    "font_size": 9.0,
-    "bbox": [
-      189.2,
-      455.9,
-      307.3,
-      465.0
-    ]
-  },
-  {
-    "id": "b0530",
-    "page": 36,
-    "chapter": "7 Trees, Ensembles and Support Vector Machines",
-    "section": "7.3 Support Vector Machines",
-    "kind": "text",
-    "text": "Kernel Effect Settings to tune",
+    "kind": "table",
+    "label": "Table 7.3.1",
+    "text": "Table 7.3.1. Common kernels.\n\n| Kernel | Effect | Settings to tune |\n|---|---|---|\n| Linear | straight boundaries in the original space | C only |\n| Polynomial | boundaries built from feature interactions | degree, C |\n| Radial basis function | smooth, flexible, local boundaries | width (gamma), C |",
     "font_size": 9.0,
     "bbox": [
       77.7,
-      481.1,
-      384.3,
-      490.0
-    ]
-  },
-  {
-    "id": "b0531",
-    "page": 36,
-    "chapter": "7 Trees, Ensembles and Support Vector Machines",
-    "section": "7.3 Support Vector Machines",
-    "kind": "text",
-    "text": "C only",
-    "font_size": 9.0,
-    "bbox": [
-      322.7,
-      497.6,
-      349.0,
-      506.5
-    ]
-  },
-  {
-    "id": "b0532",
-    "page": 36,
-    "chapter": "7 Trees, Ensembles and Support Vector Machines",
-    "section": "7.3 Support Vector Machines",
-    "kind": "text",
-    "text": "Linear straight boundaries in the original space",
-    "font_size": 9.0,
-    "bbox": [
-      77.7,
-      497.5,
-      310.8,
-      518.0
-    ]
-  },
-  {
-    "id": "b0533",
-    "page": 36,
-    "chapter": "7 Trees, Ensembles and Support Vector Machines",
-    "section": "7.3 Support Vector Machines",
-    "kind": "text",
-    "text": "degree, C",
-    "font_size": 9.0,
-    "bbox": [
-      322.7,
-      520.6,
-      360.3,
-      529.5
-    ]
-  },
-  {
-    "id": "b0534",
-    "page": 36,
-    "chapter": "7 Trees, Ensembles and Support Vector Machines",
-    "section": "7.3 Support Vector Machines",
-    "kind": "text",
-    "text": "Polynomial boundaries built from feature inter- actions",
-    "font_size": 9.0,
-    "bbox": [
-      77.7,
-      520.5,
-      312.3,
-      541.0
-    ]
-  },
-  {
-    "id": "b0535",
-    "page": 36,
-    "chapter": "7 Trees, Ensembles and Support Vector Machines",
-    "section": "7.3 Support Vector Machines",
-    "kind": "text",
-    "text": "smooth, flexible, local boundaries width (gamma), C",
-    "font_size": 9.0,
-    "bbox": [
-      169.0,
-      543.6,
+      481.0,
       395.3,
-      552.6
-    ]
-  },
-  {
-    "id": "b0536",
-    "page": 36,
-    "chapter": "7 Trees, Ensembles and Support Vector Machines",
-    "section": "7.3 Support Vector Machines",
-    "kind": "text",
-    "text": "Radial basis func- tion",
-    "font_size": 9.1,
-    "bbox": [
-      77.7,
-      543.5,
-      158.6,
-      564.1
+      561.7
     ]
   },
   {
@@ -8554,42 +7906,13 @@
     "page": 40,
     "chapter": "8 Neural Networks",
     "section": "8.2 Activation Functions",
-    "kind": "table_caption",
-    "text": "Table 8.2.1. Activation functions at a glance.",
-    "font_size": 9.0,
-    "bbox": [
-      160.8,
-      55.5,
-      335.8,
-      64.6
-    ]
-  },
-  {
-    "id": "b0571",
-    "page": 40,
-    "chapter": "8 Neural Networks",
-    "section": "8.2 Activation Functions",
-    "kind": "text",
-    "text": "Name Output range Typical role and notes",
+    "kind": "table",
+    "label": "Table 8.2.1",
+    "text": "Table 8.2.1. Activation functions at a glance.\n\n| Name | Output range | Typical role and notes |\n|---|---|---|\n| Sigmoid | 0 to 1 | output for binary classification; saturates |\n| tanh | −1 to 1 | centred on zero; saturates; common in recurrent nets |\n| ReLU | 0 upwards | default for hidden layers; fast and simple |\n| Leaky ReLU | all values | small slope for negatives avoids “dead” units |\n| Softmax | 0 to 1, sums to 1 | output layer for multiclass classification |",
     "font_size": 9.0,
     "bbox": [
       80.5,
-      80.7,
-      316.1,
-      89.6
-    ]
-  },
-  {
-    "id": "b0572",
-    "page": 40,
-    "chapter": "8 Neural Networks",
-    "section": "8.2 Activation Functions",
-    "kind": "text",
-    "text": "Sigmoid 0 to 1 output for binary classification; saturates tanh −1 to 1 centred on zero; saturates; common in recurrent nets ReLU 0 upwards default for hidden layers; fast and simple Leaky ReLU all values small slope for negatives avoids “dead” units Softmax 0 to 1, sums to 1 output layer for multiclass classification",
-    "font_size": 9.0,
-    "bbox": [
-      80.5,
-      97.2,
+      80.6,
       416.3,
       163.7
     ]
@@ -9799,149 +9122,15 @@
     "page": 46,
     "chapter": "9 Unsupervised Learning",
     "section": "9.3 Dimensionality Reduction",
-    "kind": "table_caption",
-    "text": "Table 9.3.1. Summary of the unsupervised methods in this chapter.",
-    "font_size": 9.0,
-    "bbox": [
-      115.6,
-      161.6,
-      380.9,
-      170.6
-    ]
-  },
-  {
-    "id": "b0654",
-    "page": 46,
-    "chapter": "9 Unsupervised Learning",
-    "section": "9.3 Dimensionality Reduction",
-    "kind": "text",
-    "text": "Method Output How it is fitted Main choice",
+    "kind": "table",
+    "label": "Table 9.3.1",
+    "text": "Table 9.3.1. Summary of the unsupervised methods in this chapter.\n\n| Method | Output | How it is fitted | Main choice |\n|---|---|---|---|\n| k-means | one cluster per example | assign–update rounds | number of clusters |\n| Gaussian mixture | membership probabilities | expectation–maximisation | number and shape of components |\n| DBSCAN | clusters of any shape, plus noise | density search | neighbourhood size |\n| PCA | compact coordinates | eigendecomposition | number of components |\n| Autoencoder | learned compact code | back-propagation | size of the bottleneck |",
     "font_size": 9.0,
     "bbox": [
       74.6,
-      186.7,
-      396.6,
-      195.7
-    ]
-  },
-  {
-    "id": "b0655",
-    "page": 46,
-    "chapter": "9 Unsupervised Learning",
-    "section": "9.3 Dimensionality Reduction",
-    "kind": "text",
-    "text": "number of clusters",
-    "font_size": 8.9,
-    "bbox": [
-      348.5,
-      203.2,
-      422.2,
-      212.2
-    ]
-  },
-  {
-    "id": "b0656",
-    "page": 46,
-    "chapter": "9 Unsupervised Learning",
-    "section": "9.3 Dimensionality Reduction",
-    "kind": "text",
-    "text": "k-means one cluster per exam- ple",
-    "font_size": 9.0,
-    "bbox": [
-      74.7,
-      203.1,
-      246.7,
-      223.7
-    ]
-  },
-  {
-    "id": "b0657",
-    "page": 46,
-    "chapter": "9 Unsupervised Learning",
-    "section": "9.3 Dimensionality Reduction",
-    "kind": "text",
-    "text": "assign–update rounds",
-    "font_size": 9.1,
-    "bbox": [
-      257.2,
-      203.1,
-      315.7,
-      223.7
-    ]
-  },
-  {
-    "id": "b0658",
-    "page": 46,
-    "chapter": "9 Unsupervised Learning",
-    "section": "9.3 Dimensionality Reduction",
-    "kind": "text",
-    "text": "Gaussian mixture membership probabili- ties",
-    "font_size": 9.0,
-    "bbox": [
-      74.6,
-      226.2,
-      246.7,
-      246.7
-    ]
-  },
-  {
-    "id": "b0659",
-    "page": 46,
-    "chapter": "9 Unsupervised Learning",
-    "section": "9.3 Dimensionality Reduction",
-    "kind": "text",
-    "text": "expectation– maximisation",
-    "font_size": 9.1,
-    "bbox": [
-      257.2,
-      226.2,
-      311.3,
-      246.7
-    ]
-  },
-  {
-    "id": "b0660",
-    "page": 46,
-    "chapter": "9 Unsupervised Learning",
-    "section": "9.3 Dimensionality Reduction",
-    "kind": "text",
-    "text": "number and shape of components DBSCAN clusters of any shape, plus noise",
-    "font_size": 8.9,
-    "bbox": [
-      74.6,
-      226.2,
-      422.2,
-      269.7
-    ]
-  },
-  {
-    "id": "b0661",
-    "page": 46,
-    "chapter": "9 Unsupervised Learning",
-    "section": "9.3 Dimensionality Reduction",
-    "kind": "text",
-    "text": "density search neighbourhood size PCA compact coordinates eigen- decomposition",
-    "font_size": 9.0,
-    "bbox": [
-      74.6,
-      249.2,
-      411.2,
-      292.7
-    ]
-  },
-  {
-    "id": "b0662",
-    "page": 46,
-    "chapter": "9 Unsupervised Learning",
-    "section": "9.3 Dimensionality Reduction",
-    "kind": "text",
-    "text": "number of compo- nents Autoencoder learned compact code back-propagation size of the bottle- neck",
-    "font_size": 9.1,
-    "bbox": [
-      74.6,
-      272.2,
+      186.6,
       423.7,
-      315.7
+      313.4
     ]
   },
   {
@@ -10114,117 +9303,13 @@
     "page": 47,
     "chapter": "A Practical Guide and Further Reading",
     "section": "A.1 Algorithm Selection Guide",
-    "kind": "table_caption",
-    "text": "Table A.1.1. A practical guide to the algorithms in this book.",
-    "font_size": 9.0,
-    "bbox": [
-      135.8,
-      232.3,
-      375.1,
-      241.4
-    ]
-  },
-  {
-    "id": "b0675",
-    "page": 47,
-    "chapter": "A Practical Guide and Further Reading",
-    "section": "A.1 Algorithm Selection Guide",
-    "kind": "text",
-    "text": "Best suited for",
-    "font_size": 9.0,
-    "bbox": [
-      333.4,
-      257.5,
-      390.3,
-      266.4
-    ]
-  },
-  {
-    "id": "b0676",
-    "page": 47,
-    "chapter": "A Practical Guide and Further Reading",
-    "section": "A.1 Algorithm Selection Guide",
-    "kind": "text",
-    "text": "Algorithm Interpret- ability",
+    "kind": "table",
+    "label": "Table A.1.1",
+    "text": "Table A.1.1. A practical guide to the algorithms in this book.\n\n| Algorithm | Interpretability | Needs scaling | Scales to big data | Best suited for |\n|---|---|---|---|---|\n| Linear / logistic regression | high | yes | yes | baselines, explanation, many sparse features |\n| k-nearest neighbours | medium | yes | slow | small, low-dimensional data |\n| Naïve Bayes | medium | no | yes | text classification |\n| Decision tree | high | no | yes | readable rules, mixed feature types |\n| Random forest | medium | no | yes | robust default for tables |\n| Gradient boosting | low | no | yes | highest accuracy on tables |\n| Kernel SVM | low | yes | slow | medium-sized, high-dimensional data |\n| Neural network | low | yes | yes | images, audio, text, very large data |",
     "font_size": 9.0,
     "bbox": [
       75.8,
       257.4,
-      200.2,
-      277.9
-    ]
-  },
-  {
-    "id": "b0677",
-    "page": 47,
-    "chapter": "A Practical Guide and Further Reading",
-    "section": "A.1 Algorithm Selection Guide",
-    "kind": "text",
-    "text": "Needs scaling",
-    "font_size": 9.1,
-    "bbox": [
-      221.6,
-      257.4,
-      249.3,
-      277.9
-    ]
-  },
-  {
-    "id": "b0678",
-    "page": 47,
-    "chapter": "A Practical Guide and Further Reading",
-    "section": "A.1 Algorithm Selection Guide",
-    "kind": "text",
-    "text": "Scales to big data",
-    "font_size": 9.1,
-    "bbox": [
-      276.1,
-      257.4,
-      321.4,
-      277.9
-    ]
-  },
-  {
-    "id": "b0679",
-    "page": 47,
-    "chapter": "A Practical Guide and Further Reading",
-    "section": "A.1 Algorithm Selection Guide",
-    "kind": "text",
-    "text": "Linear / logistic re- gression",
-    "font_size": 8.9,
-    "bbox": [
-      75.8,
-      285.5,
-      151.0,
-      305.9
-    ]
-  },
-  {
-    "id": "b0680",
-    "page": 47,
-    "chapter": "A Practical Guide and Further Reading",
-    "section": "A.1 Algorithm Selection Guide",
-    "kind": "text",
-    "text": "high yes yes baselines, explanation, many sparse features k-nearest neigh- bours",
-    "font_size": 9.0,
-    "bbox": [
-      75.8,
-      285.4,
-      436.5,
-      329.0
-    ]
-  },
-  {
-    "id": "b0681",
-    "page": 47,
-    "chapter": "A Practical Guide and Further Reading",
-    "section": "A.1 Algorithm Selection Guide",
-    "kind": "text",
-    "text": "medium yes slow small, low-dimensional data Naïve Bayes medium no yes text classification Decision tree high no yes readable rules, mixed fea- ture types Random forest medium no yes robust default for tables Gradient boosting low no yes highest accuracy on tables Kernel SVM low yes slow medium-sized, high- dimensional data Neural network low yes yes images, audio, text, very large data",
-    "font_size": 9.0,
-    "bbox": [
-      75.8,
-      308.4,
       436.9,
       432.5
     ]
