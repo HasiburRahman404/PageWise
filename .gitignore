@@ -1,0 +1,21 @@
+# Secrets
+.env
+
+# My private handoff file (never pushed)
+PROGRESS.md
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Chroma DB is rebuilt by scripts/build_index.py
+data/index/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
