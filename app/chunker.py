@@ -22,6 +22,7 @@ MIN_WORDS = 250        # ... unless it is still shorter than this
 HARD_MAX_WORDS = 450   # never go past this
 
 SKIP_SECTIONS = {"Cover", "Contents"}      # no answers there, only page numbers
+SENTENCE_END = (".", "?", "!", ":", "”", '"', ")")
 EQUATION_NUMBER_RE = re.compile(r"\((\d+\.\d+\.\d+)\)\s*\.?\s*$")
 
 
@@ -97,7 +98,7 @@ def make_units(blocks: list[dict], formulas: dict) -> list[dict]:
                     followers.append(nxt)
             for nxt in followers:
                 unit["texts"].append(nxt["text"])
-                _add_page(unit, nxt["page"])
+                _add_page(unit, nxt["page"], word_count(nxt["text"]))
             units.append(unit)
             i += 1 + len(followers)
             continue
@@ -105,7 +106,7 @@ def make_units(blocks: list[dict], formulas: dict) -> list[dict]:
         if block["section"].startswith("Exercises"):
             if units and units[-1]["kind"] == "exercises" and units[-1]["section"] == block["section"]:
                 units[-1]["texts"].append(block["text"])
-                _add_page(units[-1], block["page"])
+                _add_page(units[-1], block["page"], word_count(block["text"]))
             else:
                 unit = _new_unit(block, "exercises")
                 unit.update(alone=True, title="Exercises")
@@ -133,13 +134,36 @@ def _new_unit(block: dict, kind: str) -> dict:
         "label": block.get("label", ""),
         "equation": "",
         "alone": False,
+        "page_words": {block["page"]: word_count(block["text"])},
     }
 
 
-def _add_page(unit: dict, page: int) -> None:
-    """Remember another PDF page that this unit touches."""
+def _add_page(unit: dict, page: int, words: int = 0) -> None:
+    """Remember another PDF page that this unit touches (and how many of its words are there)."""
     if page not in unit["pages"]:
         unit["pages"].append(page)
+    unit.setdefault("page_words", {})
+    unit["page_words"][page] = unit["page_words"].get(page, 0) + words
+
+
+def main_page(group: dict) -> int:
+    """The PDF page that holds most of the chunk's words (for a chunk that spans 2 pages)."""
+    page_words = group.get("page_words") or {}
+    if len(group["pages"]) == 1 or not page_words:
+        return group["pages"][0]
+    return max(group["pages"], key=lambda p: page_words.get(p, 0))
+
+
+def continues_on_next_page(current: dict, unit: dict) -> bool:
+    """True if `unit` starts on a later page than the open group ends.
+
+    We then start a new chunk, so every chunk's PDF page is exact (evaluation T4: the dropout
+    definition is on p41 but its old chunk started on p40). Exception: a paragraph cut by the
+    page break (the group's last text does not end a sentence) stays in the same chunk.
+    """
+    if unit["pages"][0] <= current["pages"][-1]:
+        return False
+    return current["texts"][-1].rstrip().endswith(SENTENCE_END)
 
 
 def group_units(units: list[dict]) -> list[dict]:
@@ -147,6 +171,7 @@ def group_units(units: list[dict]) -> list[dict]:
 
     A stand-alone unit (table, figure, ...) in the middle of a section does not close the
     open text group, so the text before and after a table can still share one chunk.
+    A new page starts a new chunk (unless a paragraph continues there), so pages stay exact.
     """
     groups: list[dict] = []
     current: dict | None = None
@@ -155,16 +180,17 @@ def group_units(units: list[dict]) -> list[dict]:
         if unit["alone"]:
             groups.append(unit)
             continue
-        if current is not None and current["section"] == unit["section"]:
+        if (current is not None and current["section"] == unit["section"]
+                and not continues_on_next_page(current, unit)):
             total = current["words"] + words
             if total <= TARGET_WORDS or (current["words"] < MIN_WORDS and total <= HARD_MAX_WORDS):
                 current["texts"].extend(unit["texts"])
                 current["words"] = total
                 for page in unit["pages"]:
-                    _add_page(current, page)
+                    _add_page(current, page, unit["page_words"].get(page, 0))
                 continue
         current = dict(unit, kind="text", texts=list(unit["texts"]), pages=list(unit["pages"]),
-                       words=words)
+                       words=words, page_words=dict(unit["page_words"]))
         groups.append(current)
     return groups
 
@@ -198,7 +224,7 @@ def make_chunks(blocks: list[dict], formulas: dict | None = None) -> list[dict]:
             "label": group["label"] if group["kind"] in ("table", "figure") else "",
             "section": group["section"],
             "chapter": group["chapter"],
-            "page": group["pages"][0],          # PDF page where the chunk starts
+            "page": main_page(group),           # PDF page with most of the chunk's words
             "pages": group["pages"],
             "kind": group["kind"],
             "title": group["title"],

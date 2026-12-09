@@ -72,13 +72,22 @@ def test_calculation_is_done_in_python(chunks):
     assert out["sources"][0]["page"] == 16
 
 
-def test_plan_not_in_book_gives_empty_sources(chunks):
-    """If the plan says the book does not cover it -> fixed 'I don't know' and no sources."""
-    llm = fake_llm({"in_book": False}, {"answer": "Paris", "used_chunks": [1]})
+def test_plan_alone_cannot_refuse(chunks):
+    """Eval T4/T5: the plan saw a shortened excerpt and said 'not in book'; the answer call decides."""
+    llm = fake_llm({"in_book": False}, {"answer": "Dropout switches off random units in training.",
+                                        "used_chunks": [1]})
+    out = pipeline.answer_question("What does dropout do?", {}, llm=llm,
+                                   search=fake_search([chunks["Table A.1.1"]]))
+    assert out["answer"].startswith("Dropout") and out["sources"]
+
+
+def test_answer_call_refusal_gives_empty_sources(chunks):
+    """Not in the book: the answer call refuses -> fixed text and sources []."""
+    llm = fake_llm({"in_book": False}, {"answer": "I don't know. The book does not cover this.",
+                                        "used_chunks": []})
     out = pipeline.answer_question("What is the capital of France?", {}, llm=llm,
                                    search=fake_search([chunks["Table A.1.1"]]))
-    assert out["answer"] == pipeline.NOT_IN_BOOK
-    assert out["sources"] == []
+    assert out["answer"] == pipeline.NOT_IN_BOOK and out["sources"] == []
 
 
 def test_weak_search_gives_empty_sources_even_if_plan_says_in_book(chunks):
@@ -163,9 +172,28 @@ def test_plan_excerpts_shorten_text_but_keep_figures_whole(chunks):
     assert "debt ratio above 0.45 = yes THEN Reject" in whole
 
 
-def test_label_match_is_not_refused_by_the_plan_alone(chunks):
+def test_label_match_is_not_refused_by_the_plan_alone_v1(chunks):
     """Question names the figure: plan says 'not in book', but the answer call still runs."""
     llm = fake_llm({"in_book": False}, {"answer": "Reject.", "used_chunks": [1]})
     out = pipeline.answer_question("Loan tree: income above 40k, debt ratio 0.5?", {}, llm=llm,
                                    search=fake_search([chunks["Figure 7.1.1"]], label_matched=True))
     assert out["answer"] == "Reject." and out["sources"][0]["label"] == "Figure 7.1.1"
+
+
+def test_calculation_adds_its_book_source_first(chunks):
+    """Eval C2: the LLM cited the fraud example; the medical-test source must come from the calculator."""
+    llm = fake_llm({"in_book": True, "needs_calculation": True,
+                    "calculation": {"function": "bayes_test",
+                                    "args": {"prevalence": 10, "sensitivity": 95, "false_positive_rate": 5}}},
+                   {"answer": "About 67.9%.", "used_chunks": [1]})
+    index_with_chunks = {"chunks": list(chunks.values())}
+    out = pipeline.answer_question("Medical test, 10% ill?", index_with_chunks, llm=llm,
+                                   search=fake_search([chunks["Worked Example: Why accuracy can mislead"]]))
+    assert out["sources"][0]["page"] == 11                       # medical test, first
+    assert any(s["page"] == 26 for s in out["sources"])          # the LLM's pick is kept after it
+
+
+def test_every_calc_source_title_exists(chunks):
+    """Each title in CALC_SOURCE_TITLES is a real chunk title or label."""
+    titles = {c["title"] for c in chunks.values()} | {c["label"] for c in chunks.values()}
+    assert set(pipeline.CALC_SOURCE_TITLES.values()) <= titles

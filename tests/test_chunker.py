@@ -85,3 +85,21 @@ def test_rrf_merge():
     """A chunk ranked high in both lists beats chunks found by only one."""
     scores = index.rrf_merge([["a", "b", "c"], ["b", "d"]])
     assert max(scores, key=scores.get) == "b"
+
+
+@pytest.mark.parametrize("start_text, page", [
+    ("Definition 8.4.1 (Dropout)", 41),                # eval T4: was reported as p40
+    ("Definition 6.1.2 (Curse of dimensionality)", 30), # eval T5: was inside a p29 chunk
+    ("Definition 6.2.2 (Laplace smoothing)", 31),       # chunk spans p30-31; most words on p31
+])
+def test_chunk_pages_are_exact(chunks, start_text, page):
+    """A chunk's page is where its text really is (new page = new chunk; 2-page chunk = main page)."""
+    chunk = next(c for c in chunks if start_text in c["text"])
+    assert chunk["page"] == page
+
+
+def test_text_chunks_only_span_pages_for_cut_paragraphs(chunks):
+    """A text chunk may cover 2 pages only when a paragraph is cut by the page break."""
+    for c in chunks:
+        if c["kind"] == "text":
+            assert len(c["pages"]) <= 2

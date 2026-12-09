@@ -19,6 +19,23 @@ FIGURE_LABEL_RE = re.compile(r"^Figure ((?:\d+|A)\.\d+\.\d+)$")
 PLAN_EXCERPT_WORDS = 90   # the plan call only needs to know what each chunk is about (saves tokens)
 
 
+# Each calculator function -> the chunk title of the book model it uses (its source is always added).
+CALC_SOURCE_TITLES = {
+    "house_price": "Worked Example: Reading a fitted model",
+    "least_squares_line": "Figure 3.2.1",
+    "linear_prediction": "Equation (3.1.1)",
+    "sigmoid": "Equation (4.1.1)",
+    "softmax": "Worked Example: From scores to probabilities",
+    "odds_multiplier": "Worked Example: Interpreting a credit model",
+    "bayes_test": "Worked Example: A medical test",
+    "confusion_metrics": "Worked Example: Why accuracy can mislead",
+    "alarm_metrics": "Worked Example: Why accuracy can mislead",
+    "gradient_descent_step": "Equation (2.3.1)",
+    "knn_vote": "Worked Example: Classifying a new customer",
+    "mlp_param_count": "Figure 8.1.1",
+}
+
+
 class QuestionError(Exception):
     """The question is empty or too long (the API turns this into HTTP 400)."""
 
@@ -36,6 +53,8 @@ Return ONLY a JSON object with these keys:
 - "expression": a plain arithmetic expression (numbers, + - * / ^, exp, log, sqrt) ONLY if a
   calculation is needed and no function fits; it must follow a formula from the excerpts. Else null.
 Rules: never compute results yourself. Percentages may be given as 10 for 10%.
+If the question gives numbers to compute with, ALWAYS set needs_calculation=true and use a function,
+even if an excerpt already shows a worked example with the same numbers (the user must see the working).
 Available functions (name(arguments) - meaning):
 {functions}"""
 
@@ -52,11 +71,15 @@ Rules:
 5. For figures, reason step by step over the figure description (e.g. follow each tree branch:
    check every condition against the question's numbers) before you give the result.
 6. For tables, read the right row and column; name the table.
-7. Start with a direct one-sentence answer (e.g. "No." / "Reject." / "$179,500."), then explain
-   briefly. Clear, simple English, at most about 150 words.
-8. Use the book's own words. Do not add claims, hedges or examples that the excerpts do not state.
-9. Do not write page numbers; the system adds the sources.
-10. "used_chunks" lists ONLY the excerpt numbers that support your answer."""
+7. Start with a direct one-sentence answer (e.g. "No." / "Reject." / "$179,500."). Then ALWAYS add
+   1-3 sentences of evidence from the excerpts: the key values, numbers, conditions or tree steps
+   (e.g. "AUC 0.95 vs 0.86"; "income above 40k? yes -> debt ratio above 0.45? yes -> Reject").
+8. For a yes/no question about one method, also name what the excerpts say DOES it (e.g. "only lasso does").
+9. When you correct a false idea, also say what the book says to do instead.
+10. Use the book's own words. Do not add claims, hedges or examples that the excerpts do not state.
+    Clear, simple English, at most about 150 words.
+11. Do not write page numbers; the system adds the sources.
+12. "used_chunks" lists ONLY the excerpt numbers that support your answer."""
 
 
 # ---------------------------------------------------------------------------
@@ -125,6 +148,17 @@ def build_sources(results: list[dict], used: list) -> list[dict]:
     return sources
 
 
+def calculation_source(plan: dict, search_index: dict) -> dict | None:
+    """The source of the book model the calculator used (found by title in the index chunks)."""
+    calc = plan.get("calculation") if isinstance(plan.get("calculation"), dict) else {}
+    title = CALC_SOURCE_TITLES.get(calc.get("function", ""))
+    for chunk in (search_index or {}).get("chunks", []):
+        if title and (chunk.get("title") == title or chunk.get("label") == title):
+            return {"section": chunk["section"], "page": chunk["page"], "type": chunk["type"],
+                    "label": chunk["label"]}
+    return None
+
+
 def build_assets(results: list[dict], used: list) -> list[dict]:
     """Figure PNGs and table Markdown for the web page (bonus)."""
     assets = []
@@ -187,12 +221,13 @@ def answer_question(question, search_index: dict, llm=chat_json, search=index.hy
     _add_usage(usage, plan_usage)
     debug["plan"] = plan
 
-    # 3) Safety net: refuse if the plan says "not in the book", or the search found nothing close.
-    #    If the question names a table/figure directly, only the answer call (full text) may refuse.
+    # 3) Safety net: refuse if the search found nothing close (and the question names no table/figure).
+    #    The plan's "in_book" is NOT enough to refuse: the plan sees shortened excerpts, and a
+    #    definition can sit after the cut (dropout, curse of dimensionality). The answer call sees
+    #    the full text and refuses if the book really has no answer.
     weak_search = found["best_similarity"] < config.MIN_SIMILARITY and not found["label_matched"]
-    plan_refuses = plan.get("in_book") is False and not found["label_matched"]
-    if plan_refuses or weak_search or not results:
-        debug["refused_because"] = "plan said not in book" if plan_refuses else "weak search"
+    if weak_search or not results:
+        debug["refused_because"] = "weak search"
         return _reply(NOT_IN_BOOK, [], start, usage, debug=debug)
 
     # 4) Calculate in Python (never in the LLM)
@@ -205,7 +240,9 @@ def answer_question(question, search_index: dict, llm=chat_json, search=index.hy
     # 5) Answer (LLM, JSON)
     user = f"QUESTION:\n{question}\n\nEXCERPTS:\n{excerpts}"
     if plan.get("false_premise"):
-        user += "\n\nNOTE: the planner thinks this question contains a false idea. Check it against the excerpts."
+        user += ("\n\nNOTE: the planner thinks this question contains a false idea. Check it against the "
+                 "excerpts. If it is false, answer in 3 parts: (1) say the idea is not correct, (2) say what "
+                 "the book really says, (3) say what the book says to do instead.")
     if calc_result is not None:
         user += "\n\nCALCULATOR RESULT (computed by Python, use it exactly):\n" + json.dumps(calc_result, ensure_ascii=False)
     reply, answer_usage = llm(ANSWER_SYSTEM, user)
@@ -220,11 +257,15 @@ def answer_question(question, search_index: dict, llm=chat_json, search=index.hy
     if is_refusal(answer):
         return _reply(NOT_IN_BOOK, [], start, usage, debug=debug)
 
-    # 6) Sources from metadata; if the LLM listed none we can trust, use the best chunk
+    # 6) Sources from metadata; if the LLM listed none we can trust, use the best chunk.
+    #    For a calculation, the book model's own chunk always comes first (the LLM may pick a wrong number).
     sources = build_sources(results, used)
     if not sources:
         used = [1]
         sources = build_sources(results, used)
+    calc_source = calculation_source(plan, search_index) if calc_result else None
+    if calc_source:
+        sources = [calc_source] + [s for s in sources if s != calc_source]
 
     # 7) Make sure the Python working is always shown (the LLM may shorten it)
     working = calc_result["working"] if calc_result else ""
