@@ -1,19 +1,18 @@
 # PageWise
 
-**Ask a textbook, get answers with the page.**
+PageWise is a chatbot that answers questions only from the book `Machine_Learning_Essentials.pdf`
+(48 pages). It can read normal text, tables, figures and formulas. It does calculations in Python, and it
+says "I don't know" when the answer is not in the book. Every answer shows where it came from: the section,
+the PDF page (1–48), the type (text, table, figure or formula) and the table or figure number.
 
-PageWise is a chatbot (Python + FastAPI) that answers questions **only** from
-`Machine_Learning_Essentials.pdf` (48 pages, 9 chapters + appendix). It reads text, **tables**,
-**figures** and **formulas**, does calculations in Python, and says *"I don't know"* when the book
-has no answer. Every answer comes with its sources: section, **PDF page** (1–48), type and table/figure label.
+I built it with Python and FastAPI for the NidusLab AI Software Engineer Intern task.
 
-> Built for the NidusLab AI Software Engineer Intern home task.
+## How to run it
 
----
+You need Python 3.11 to 3.14. Python 3.15 does not work yet, because `onnxruntime` (used by ChromaDB) has
+no version for it. I used Python 3.12.
 
-## Quick start
-
-Needs **Python 3.11–3.14** (3.15 does not work yet: `onnxruntime`, used by ChromaDB, has no build for it).
+**1. Install**
 
 ```powershell
 py -3.12 -m venv .venv
@@ -22,178 +21,173 @@ python -m pip install -r requirements.txt
 copy .env.example .env                   # Linux/Mac: cp .env.example .env
 ```
 
-Put your key in `.env` (never in `.env.example`):
+**2. Add your API key** in `.env` (not in `.env.example`, which goes to GitHub):
 
 ```ini
 LLM_PROVIDER=groq
-GROQ_API_KEY=gsk_...                     # free: https://console.groq.com/keys
+GROQ_API_KEY=your_key_here               # free key: https://console.groq.com/keys
 GROQ_MODEL=openai/gpt-oss-120b
 ```
 
-Build and run:
+**3. Build the data and start the server**
 
 ```powershell
-python scripts/extract_all.py            # PDF -> blocks, 15 tables, 18 figures (+ PNGs)
-python scripts/build_index.py            # 131 chunks -> Chroma + BM25 (first run downloads ~80 MB model)
-python -m uvicorn app.main:app --reload  # http://127.0.0.1:8000/docs
+python scripts/extract_all.py            # reads the PDF: text, 15 tables, 18 figures
+python scripts/build_index.py            # makes the search index (first run downloads an ~80 MB model)
+python -m uvicorn app.main:app --reload
 ```
 
-> I use `python -m pip` / `python -m uvicorn` / `python -m pytest` because some Windows PCs block
-> the small `.exe` launchers (Application Control). It works the same everywhere.
+Then open **http://127.0.0.1:8000** for the web page, or **http://127.0.0.1:8000/docs** to test the API.
 
-**No vision model needed:** the figure descriptions are already saved in
-`data/manual/figure_descriptions.json` and the figure PNGs in `data/figures/`.
+I use `python -m pip`, `python -m uvicorn` and `python -m pytest` because my Windows PC blocks the
+small `.exe` files (`pip.exe`, `uvicorn.exe`). It works the same on any PC.
 
-## Ask a question
+You do not need a vision model to run it. The figure descriptions are already saved in
+`data/manual/figure_descriptions.json`.
 
-```bash
-curl -X POST http://127.0.0.1:8000/ask \
-  -H "Content-Type: application/json" \
-  -d '{"question": "Loan tree: income above 40k, debt ratio 0.5. Approve?"}'
-```
-
-PowerShell:
+**Ask a question with the API**
 
 ```powershell
 Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/ask -ContentType "application/json" `
   -Body '{"question": "Loan tree: income above 40k, debt ratio 0.5. Approve?"}' | ConvertTo-Json -Depth 5
 ```
 
-Answer:
+The answer looks like this:
 
 ```json
-{"answer": "No, the loan would be rejected. The tree says IF income above 40k = yes AND debt ratio above 0.45 = yes THEN Reject.",
+{"answer": "Reject. Income above 40k is yes, then debt ratio above 0.45 is yes, so the tree says Reject.",
  "sources": [{"section": "7.1 Decision Trees", "page": 33, "type": "figure", "label": "Figure 7.1.1"}]}
 ```
 
-**Web page:** open **http://127.0.0.1:8000/**. Ask in the chat, or click an example (one per content
-type: table, figure, calculation, false idea, not in the book). The **Contents** list (from `/api/outline`)
-opens each chapter: ask for its summary or about one section. Each answer card shows its sources as
-coloured page tabs; click one to see the matching figure (PNG) or table next to the answer. Calculations
-appear in a "Calculated in Python" box. Chat history stays in the browser; there is a dark mode.
+If the answer is not in the book, you get `"I don't know. The book does not cover this."` and `"sources": []`.
 
-Other endpoints: `GET /api/outline` (chapters, sections, first PDF page), `POST /api/chat` (same as `/ask` plus calculation working, figure/table assets, time and tokens),
-`GET /health` (index loaded? key set?), `GET /figures/fig_7_1_1.png` (figure images).
-Command line without the server: `python scripts/ask.py "your question"` (add `--debug` to see the plan).
+**Error codes:** empty question → 400, wrong JSON → 422, LLM not working or index not built → 503,
+any other problem → 500 with a short message (the full error is only in the server log).
 
-**Errors:** empty question → 400 · wrong body → 422 · LLM down → 503 · index not built → 503 ·
-anything else → 500 with a safe message (full error only in the server log).
-
-## Docker
-
-```bash
-docker build -t pagewise .                        # also builds the search index inside the image
-docker run --env-file .env -p 8000:8000 pagewise  # http://localhost:8000
-```
-
-## Tests
+**Run the tests**
 
 ```powershell
-python -m pytest -q                      # unit + API tests (no API key needed, except retrieval needs the index)
-python scripts/check_retrieval.py        # 10 questions, search only (no LLM)
-python scripts/run_eval.py               # 30 questions through the real pipeline -> tests/eval_results.md
+python -m pytest -q                      # code tests, no API key needed
+python scripts/run_eval.py               # 30 real questions, results in tests/eval_results.md
 ```
 
-Results and the mistakes I found: see **[TEST_REPORT.md](TEST_REPORT.md)**.
-
----
+The questions, results and mistakes are in [TEST_REPORT.md](TEST_REPORT.md).
 
 ## Main choices
 
 ### Tables
-PyMuPDF `find_tables()` finds all 15 tables. Each table is linked to the caption **above** it
-("Table 3.5.1. …"), its section and its PDF page. Wrapped cells (e.g. "Linear / logistic re- / gression"
-in Table A.1.1) become one row by a simple rule: a row with an empty cell in a column that is filled in
-most rows is the second line of the row above. Each table is saved as header + rows + Markdown and
-becomes **one chunk**, so rows and columns stay together.
-**Honest note:** Table 5.3.1 (the confusion matrix, merged header cells) is written by hand in
-`data/manual/tables_fix.json`, copied from PDF page 25. The other 14 are automatic.
+
+PyMuPDF's `find_tables()` finds all 15 tables. I link each table to its caption (the line above it, like
+"Table 3.5.1. ..."), its section and its PDF page. Some cells are split over two lines in the PDF, for example
+"Linear / logistic re- / gression". I join them with a simple rule: if a row has an empty cell in a column
+that is full in most rows, it is the second line of the row above.
+
+Each table becomes one chunk with all its rows, so a table is never cut in half and the LLM always sees the
+full table.
+
+One table, Table 5.3.1 (the confusion matrix), has merged header cells that the PDF reader could not read
+well. I typed it by hand in `data/manual/tables_fix.json` from page 25. The other 14 tables are automatic.
 
 ### Figures
-All 18 figures are vector drawings (no image files in the PDF). For each caption ("Figure 7.1.1. …",
-always **below** the figure) the figure area is everything drawn between the text above and the caption.
-I render that area to a PNG (200 dpi) and also read the words inside it (axis numbers, node text, legends).
-To make figures searchable, a **vision model** (Gemini, run once by `scripts/describe_figures.py`) wrote a
-description of each PNG; **I reviewed every description by hand** and fixed it. The decision tree
-(Figure 7.1.1) is written as IF/THEN rules. Facts that exist **only** in a figure are now searchable —
-e.g. the early-stopping line in Figure 5.5.1 is at epoch 76 (I measured it from the vector drawing:
-76.0). A figure chunk = label + caption + description + words inside the figure.
+
+All 18 figures are drawings, not images, and search cannot read a picture. So for each figure I:
+
+1. find the area between the text above and the caption below, and save it as a PNG
+2. read any words inside the figure (axis numbers, tree nodes, legends)
+3. add a text description of the figure
+
+The descriptions were written once by AI from the PNGs: 13 by Gemini (`scripts/describe_figures.py`)
+and 5 by Claude. A figure chunk is the label, caption, description and the words inside the figure.
+
+This way, facts that are only in a picture can be found. For example, the early stopping line in
+Figure 5.5.1 is at about epoch 76, and the loan tree in Figure 7.1.1 is written as IF/THEN rules.
+
+I did not check all 18 descriptions one by one. I checked them through the six figure questions in my test,
+and five of them passed.
 
 ### Maths
-**The LLM never does arithmetic.** It only chooses a book formula and the numbers
-(e.g. `house_price(area=70, age=5)`). Python (`app/calculator.py`) computes the result and writes the
-working, e.g. `40 + 2.1 × 70 − 1.5 × 5 = 40 + 147 − 7.5 = 179.5 thousand dollars → $179,500`.
-18 functions cover the book's models (house price, Bayes medical test, softmax, odds, precision/recall,
-gradient step, network parameters, …). If none fits, a safe evaluator (Python `ast` with a whitelist,
-never `eval`) handles plain arithmetic. Every function is unit-tested against the book's own worked examples.
-PDF text breaks fractions (the sigmoid reads "1 1 + e−z"), so the 4 numbered equations are written by hand
-in `data/manual/formulas.json`.
+
+The LLM never does the arithmetic. It only chooses which book formula to use and with which numbers, for
+example `house_price(area=70, age=5)`. Python (`app/calculator.py`) does the calculation and writes the
+working:
+
+```
+40 + 2.1 × 70 − 1.5 × 5 = 40 + 147 − 7.5 = 179.5 thousand dollars → $179,500
+```
+
+There are 18 functions for the book's models (house price, the medical test, softmax, odds, precision and
+recall, gradient descent, network parameters and more). Each one is tested against the book's own worked
+examples. For plain arithmetic there is a safe evaluator that only allows numbers and maths, never code.
+
+The PDF text breaks some formulas (the sigmoid comes out as "1 1 + e−z"), so I typed the 4 numbered
+equations by hand in `data/manual/formulas.json`.
 
 ### Chunk size
-The book is mostly short numbered definitions (50–150 words). I chunk **by structure**, not by a fixed
-number of tokens:
-- **Stand-alone chunks** (never cut, never mixed): each table, figure, worked example, formula
-  (with its definition), chapter summary and exercise list.
-- **Normal text** (paragraphs, definitions, Key Idea boxes) is grouped inside one section up to
-  **250–350 words** (hard max 450), and never cut in the middle of a paragraph or definition.
 
-Why: 250–350 words hold one idea plus its close neighbours — small enough for sharp search scores, big
-enough for context. A table or worked example cut in half loses its meaning. Result: 131 chunks
-(66 text, 18 figure, 15 table, 10 worked example, 9 summary, 9 exercises, 4 formula). Many sections are
-shorter than 250 words, and a new page starts a new chunk (so the PDF page in a source is exact),
-so text chunks average 144 words. Each chunk starts with a header line like
-`[Section 7.1 Decision Trees | PDF page 33 | Figure 7.1.1]`.
+Most of the book is short definitions (50–150 words), so I cut it by its structure, not by a fixed size:
+
+- Tables, figures, worked examples, formulas, chapter summaries and exercises are each one whole chunk.
+- Normal text is grouped inside one section up to 250–350 words (450 at most), and never cut in the middle
+  of a paragraph.
+- A new page starts a new chunk, so the page number in a source is exact.
+
+250–350 words is about one idea: small enough for good search, but big enough to have context. The result
+is 131 chunks.
 
 ### Search
-Hybrid search: **vector search** (ChromaDB, all-MiniLM-L6-v2, cosine) finds meaning; **BM25** finds exact
-words like "Table 3.5.1", "lasso" or "slow". The two lists are merged with **Reciprocal Rank Fusion** → top 6.
-A small **label shortcut** always includes a chunk the question names ("Table 3.5.1", "Figure 7.1.1",
-"loan tree", "house-price model"). "Chapter 7" brings that chapter's introduction and Chapter Summary;
-"section 3.5" brings that section's text (chunks are labelled by section, so plain search missed these).
+
+I use two kinds of search together. ChromaDB (with the all-MiniLM-L6-v2 model) finds chunks with the same
+meaning. BM25 finds chunks with the same words, like "Table 3.5.1" or "lasso". I merge the two lists with
+Reciprocal Rank Fusion and keep the best 6.
+
+If the question names something directly, like "Table 3.5.1", "Figure 7.1.1", "chapter 7" or
+"section 3.5", that chunk is always included.
 
 ### Answering and "I don't know"
-Two LLM calls (Groq `openai/gpt-oss-120b`, JSON mode, temperature 0):
-1. **Plan:** is it in the book? does the question contain a false idea? which calculation?
-2. **Answer:** from the numbered chunks only, with the calculator's working.
 
-**Sources are built from chunk metadata, never from the LLM's text**, so a page number cannot be invented.
-The answer is a fixed *"I don't know. The book does not cover this."* with `sources: []` when the plan says
-the topic is not in the book, when the search finds nothing close (similarity < 0.30 and no label match),
-or when the answer call finds no support. False premises are corrected with what the book really says.
+The LLM is Groq `openai/gpt-oss-120b` (free plan, temperature 0). It is called two times:
 
-## Models used
-| Job | Model |
-|---|---|
-| Answers | Groq `openai/gpt-oss-120b` (free tier) — or Gemini with `LLM_PROVIDER=gemini` |
-| Figure descriptions (one time) | Gemini `gemini-3.5-flash-lite` (+ 5 written with Claude from the PNGs), all reviewed by me |
-| Embeddings | ChromaDB default: all-MiniLM-L6-v2 (ONNX, CPU, free) |
+1. **Plan:** is there a false idea in the question, and is a calculation needed?
+2. **Answer:** written only from the chunks found, with the calculator's working.
+
+The sources are made from my own chunk data, not from the LLM's text, so the LLM cannot invent a page number.
+
+The answer is "I don't know. The book does not cover this." with no sources when:
+
+- the question names a model the book never uses (like BERT or GPT). This check is in Python and runs before
+  the LLM.
+- the search finds nothing close to the question.
+- the answer step finds no support in the chunks.
+
+If a question is based on a false idea, the tool says it is not correct and says what the book really says.
 
 ## What does not work well yet
-- **Speed on the free tier.** Groq's free plan allows 8,000 tokens per minute; one question uses about
-  3,500–4,500 tokens, so you can ask about one question per minute. The code waits and retries on
-  rate limits, but answers can take 10–30 s. A paid tier or Gemini fixes this.
-- **Pages of paragraphs cut by a page break.** 7 text chunks still cover 2 pages (a paragraph runs over the
-  page break); they report the page that holds most of their words, which is right for the main text but not
-  always for the first line.
-- **Figure answers depend on the descriptions.** Words inside figures are read exactly, but positions
-  (e.g. "where does the curve cross 0.5") come from the reviewed descriptions.
-- **Topics the book only names.** The book names Adam and XGBoost but does not explain them; questions
-  about their details must be refused, which depends on the LLM's judgement.
-- **Topics close to the book but not in it.** Names the book never uses (BERT, LSTM, GPT) are refused by a
-  Python check before any LLM call. A topic asked without a name ("How do transformers work?") still depends
-  on the search score and the answer rules. In the full evaluation run the tool once answered the BERT
-  question from outside knowledge; that is why the name check exists.
-- **The evaluation checks keywords and pages.** It catches clear mistakes; I also read every answer by hand.
-- **Docker** was written and checked by reading only; I tested the app itself with `uvicorn` on Windows.
-  *(Change this line if you test `docker build` yourself.)*
-- **Hand-written parts:** Table 5.3.1 and the 4 formulas (`data/manual/`) — if the PDF changed, these
-  would need to change too.
 
-## Project layout
+- **Speed.** Groq's free plan allows 8,000 tokens per minute, and one question uses about 3,500–4,500 tokens.
+  The code waits and tries again, but an answer can take 10–30 seconds.
+- **Topics without a name.** "How does BERT work?" is refused by the Python check, but a question like
+  "How do transformers work?" depends on the search and the LLM. In one full test run, the tool answered
+  the BERT question from general knowledge; that is why I added the check.
+- **Topics the book only names.** The book names Adam and XGBoost but does not explain them. Refusing
+  questions about their details depends on the LLM.
+- **Some answers leave out a detail.** For example, it says ridge regression does not set weights to zero,
+  but does not always say that lasso does.
+- **Figures depend on the descriptions.** Words inside figures are read exactly, but positions (like where a
+  line is) come from the AI-written descriptions, and I did not check all of them by hand.
+- **Pages.** 7 text chunks still cover two pages, because a paragraph goes over the page break. They show the
+  page with most of their words.
+- **Hand-made parts.** Table 5.3.1 and the 4 formulas are typed by hand. A different PDF would need them
+  changed.
+- **Docker.** I wrote a Dockerfile but could not test it, because I do not have Docker on my PC.
+  I tested the app with `uvicorn` on Windows.
+
+## Project files
+
 ```
-app/          static/ (web page: index.html, style.css, app.js) · main.py (API) · pipeline.py · llm.py · calculator.py · index.py · chunker.py · extract.py · schemas.py · config.py
-scripts/      extract_all.py · describe_figures.py · build_index.py · check_retrieval.py · ask.py · run_eval.py · inspect_pages.py
-data/         Machine_Learning_Essentials.pdf · manual/ (hand fixes) · processed/ (JSON) · figures/ (PNGs) · index/ (built)
-tests/        pytest files · eval_questions.json · eval_results.md
+app/        main.py (API) · pipeline.py · llm.py · calculator.py · index.py · chunker.py · extract.py · schemas.py · config.py · static/ (web page)
+scripts/    extract_all.py · describe_figures.py · build_index.py · check_retrieval.py · ask.py · run_eval.py · inspect_pages.py
+data/       the PDF · manual/ (hand fixes) · processed/ (JSON) · figures/ (PNGs) · index/ (built by build_index.py)
+tests/      pytest files · eval_questions.json · eval_results.md
 ```
-More detail: **[ARCHITECTURE.md](ARCHITECTURE.md)** · How I used AI: **[AI_USAGE.md](AI_USAGE.md)**
+
+More detail: [ARCHITECTURE.md](ARCHITECTURE.md) · How I used AI: [AI_USAGE.md](AI_USAGE.md)

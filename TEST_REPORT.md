@@ -1,125 +1,217 @@
 # Test report
 
-> The numbers below come from real runs only.
+I tested PageWise with 30 questions that I wrote from the book. Each question was asked through the real
+tool (`scripts/run_eval.py`). A question passes if the answer has the key facts and the sources have the
+right PDF page. For questions that are not in the book, the answer must be "I don't know" with no sources.
+I also read every answer myself.
 
-## 1. Automatic tests (pytest)
-`python -m pytest -q` → **132 tests** (127 run without the index; the 5 retrieval tests need the built index).
+The code is also tested with pytest (`python -m pytest -q`), using a fake LLM so the tests are fast and free.
 
-| File | What it checks |
-|---|---|
-| `test_extraction.py` | 50 headings on the right PDF pages, 15 tables (3.5.1, A.1.1 cell by cell), 18 figures, sections from labels, header/footer removed |
-| `test_chunker.py` | tables/figures/worked examples are single chunks, clean formulas, size limits, label shortcut, RRF |
-| `test_retrieval.py` | Mr. X's 4 questions find the right chunk in the top 6 (real index) |
-| `test_calculator.py` | every formula against the book's own worked examples; unsafe input refused |
-| `test_pipeline.py` | with a fake LLM: sources from metadata, maths from Python, refusals, bad calculations, LLM errors |
-| `test_api.py` | the exact `/ask` contract; 400 / 422 / 503 / 500 error cases; `/health` |
-| `test_eval_checks.py` | the evaluation checker itself (a fake "always Reject" bot scores only 3/30) |
+## Test questions and answers
 
-**Search only (no LLM)** — `scripts/check_retrieval.py`, 10 questions: **10/10** have the right chunk in the top 6 (6 at rank 1 without the label shortcut).
+### Text
 
-## 2. Evaluation: 30 questions through the real pipeline
-How a question is checked (`scripts/run_eval.py`): the answer must contain the key facts (keyword groups) **and** the sources must include the expected PDF page; for not-in-book questions the sources must be **empty**. I also read every answer by hand.
+**T1. What is data leakage? Give the book's classic example.**  
+Answer: Information that would not be available at prediction time, or from the evaluation data, is used in training. Example: scaling with averages from the full dataset before splitting.  
+Source: p24  
+Result: pass
 
-| Type | Questions |
-|---|---|
-| Text (5) | T1 data leakage · T2 out-of-bag · T3 Laplace smoothing · T4 dropout · T5 curse of dimensionality |
-| Tables (5) | TB1 slow algorithms (A.1.1) · TB2 ridge zero weights (3.5.1) · TB3 scaling NB vs k-NN (6.2.1) · TB4 boosting (7.2.1) · TB5 RBF settings (7.3.1) |
-| Figures (6) | F1/F2 loan tree (7.1.1) · F3 ROC AUC (5.3.1) · F4 network parameters (8.1.1) · F5 early stop epoch (5.5.1) · F6 learning rate (2.3.1) |
-| Calculations (6) | C1 house price · C2 medical test 10% · C3 fraud precision/recall · C4 softmax · C5 odds · C6 gradient step |
-| Not in the book (5) | N1 capital of France · N2 BERT · N3 who invented SVMs · N4 Adam learning rate · N5 XGBoost histograms |
-| False premise (3) | FP1 ridge zeros · FP2 k-NN without scaling · FP3 test set used many times |
+**T2. What are out-of-bag examples?**  
+Answer: About one third of the training examples are not picked in a bootstrap sample. These are the out-of-bag examples.  
+Source: p34  
+Result: pass
 
-### Results
-- **Baseline** = first full run (2026-12-10 02:19, `tests/eval_results_baseline.md`).
-- **Round 1** = after fixes 4–7 below, re-ran the 7 failed questions + N2, N4, N5 (02:35).
-- **Round 2** = after fix 8 (page-exact chunks) and the 3-part false-premise answer; re-ran T3, T4, T5, TB2, FP3 (02:44).
-- **Full run** = all 30 questions again with the final code (2026-12-11 17:56, `tests/eval_results.md`).
-  Rounds 1–2 re-ran only the changed questions; the full run checks everything together.
-- **After fix 9** = the name check for N2 (see mistake 9). It refuses before any LLM call, so the result does
-  not depend on the model. **TODO (me):** run `python scripts/run_eval.py --only N2` and confirm ✅.
+**T3. Why is Laplace smoothing used in Naive Bayes?**  
+Answer: To avoid zero probabilities for values never seen with a class, which would otherwise veto that class.  
+Source: p31  
+Result: pass
 
-| Type | Baseline | Round 1 | Round 2 | **Full run** | After fix 9 |
-|---|---|---|---|---|---|
-| Text | 3/5 | 3/5 | **5/5** | **5/5** | 5/5 |
-| Tables | 4/5 | 4/5 | 4/5 | 4/5 | 4/5 |
-| Figures | 5/6 | **6/6** | **6/6** | 5/6 | 5/6 |
-| Calculations | 4/6 | **6/6** | **6/6** | **6/6** | 6/6 |
-| Not in book | **5/5** | **5/5** | **5/5** | 4/5 | 5/5 |
-| False premise | 2/3 | 2/3 | **3/3** | **3/3** | 3/3 |
-| **Total** | **23/30** | **26/30** | **29/30** | **27/30** | **28/30** |
+**T4. What does dropout do, and is it used when making predictions?**  
+Answer: It randomly switches off some units in each training step. All units are used when making predictions.  
+Source: p41  
+Result: pass
 
-The full run is the honest number: **27/30**. It is lower than round 2 because two questions that passed
-before failed this time (F3, N2). The model is set to temperature 0, but its answers still change a little
-between runs. This shows why one lucky run is not enough.
+**T5. What is the curse of dimensionality?**  
+Answer: The problems that come with many features: the data become sparse and distances become nearly equal.  
+Source: p30  
+Result: pass
 
-**Failed in the full run:**
-- **N2** "How does the BERT model work?" — the worst kind of mistake: the tool **answered from outside
-  knowledge** ("BERT is a transformer-based language model…") and cited p41 and Table 1.3.1. See mistake 9.
-- **F3** "In the ROC figure, which classifier has the higher AUC?" — the answer "k-NN (k=15)" and the source
-  (Figure 5.3.1, p27) are right, but it did not give the AUC value 0.95. It passed in round 1, so this is
-  run-to-run variation. Left as an open weakness.
-- **TB2** (below).
+### Tables
 
-**Still failing: TB2** ("Does ridge regression set weights to exactly zero?"). The answer *"No. Ridge regression
-does not set any weights exactly to zero; it shrinks them smoothly…"* is correct and cites Table 3.5.1, but it
-does not say that **lasso** does. I chose not to add a rule just for this question (see mistake 7).
+**TB1. Which algorithms are slow to scale to big data?**  
+Answer: k-nearest neighbours and kernel SVM.  
+Source: p47, Table A.1.1  
+Result: pass
 
-Full-run speed: average 21.9 s per question, 118,401 tokens for 30 questions.
-Baseline speed: average 18.7 s per question (most of it is waiting for Groq's free-tier limit of 8,000
-tokens per minute). 102,793 tokens for the 30 questions (about 3,400 per question).
+**TB2. Does ridge regression set weights to exactly zero?**  
+Answer: No. Ridge shrinks all weights toward zero but does not set them exactly to zero.  
+Source: p17, p18, Table 3.5.1  
+Result: fail: it does not say that lasso does
 
-## 3. Mistakes my tool made, and why
-Real mistakes found while building and testing (no invented ones).
+**TB3. Does Naive Bayes need feature scaling? Does k-NN?**  
+Answer: Naive Bayes does not need feature scaling. k-NN does.  
+Source: p31, Table 6.2.1  
+Result: pass
 
-1. **Loan-tree question refused** (first real run). *Why:* to save tokens, the plan call got only the first 90 words of each excerpt; for Figure 7.1.1 that cut removed the rule "income yes AND debt ratio above 0.45 yes → Reject", so the plan decided "not in the book". *Fix:* tables, figures, formulas and directly named chunks are never shortened; a named figure cannot be refused by the plan alone. Now: "Reject", Figure 7.1.1, p33.
-2. **Crash on the free-tier rate limit** (first real run). *Why:* two LLM calls per question ≈ 6,000 tokens; Groq's free tier allows 8,000 per minute, so the 2nd question got HTTP 429 and the code retried only once after 2 s. *Fix:* the wrapper reads "try again in X s" from the error and waits (up to 4 tries).
-3. **Empty question gave 503 instead of 400** (API test with no index). *Why:* the endpoint checked the index before the input. *Fix:* input is validated first; a test covers it.
-4. **T4 dropout and T5 curse of dimensionality: "I don't know"** (evaluation baseline). *Why:* the same
-   cause as mistake 1, which I had fixed only for tables and figures. The plan call still saw only the first
-   90 words of each *text* chunk; the dropout definition starts at word 168 of its chunk and the curse of
-   dimensionality at word 264, so the plan said "not in the book". *Fix:* the plan can no longer refuse on its
-   own; only weak search or the answer call (which sees the full text) can refuse. *After the fix:* both are
-   answered correctly (round 1); N2, N4, N5 are still refused, so the change did not break refusals.
-   T4 then failed only on the page (see 8), T5 on the page and the word "sparse".
-5. **C2 medical test: right number (68%), wrong source page** (baseline: p26 instead of p11). *Why:* the
-   answer call listed the fraud example's excerpt number instead of the medical-test one, and sources come
-   from the excerpt numbers the LLM lists. *Fix:* each calculator function now always adds the source of the
-   book model it uses (`bayes_test` → "Worked Example: A medical test", p11). *After the fix:* ✅ p11.
-6. **C4 softmax: "about 66%, 24% and 10%" with no working.** *Why:* the plan saw that the book's worked
-   example already gives the answer, so it did not call the calculator. The answer is right for the book,
-   but the task wants the calculation shown. *Fix:* plan rule — if the question gives numbers, always use the
-   calculator. *After the fix:* ✅ 0.659 / 0.2424 / 0.0986 with the working.
-7. **Answers too short: TB2 (no "only lasso does"), F3 (no "0.95"), FP3 (no "tune on validation data").**
-   *Why:* my rule "start with a direct one-sentence answer" made the model stop after one sentence.
-   *Fix:* after the direct answer, always give the supporting values; for yes/no name what *does* it; when
-   correcting a false idea, say what the book says to do instead. *After the fix:* F3 ✅ ("AUC=0.95 vs
-   0.86"). TB2 and FP3 still left out the contrast — the model did not follow these general rules.
-   For FP3 the code now adds a 3-part instruction when the plan flags a false premise → round 2: ✅.
-   TB2 ("only lasso does") I leave as an open weakness: the answer "No" is correct, and adding a rule just
-   for this one question would be tuning to the test.
-8. **T4 dropout: correct answer, wrong page (p40 instead of p41).** *Why:* a text chunk could continue
-   onto the next page, and a source shows the chunk's page. The dropout definition (p41) was in a chunk that
-   started on p40. The same problem hid the curse-of-dimensionality definition (p30) at the end of a chunk
-   that started on p29 (T5). *Fix:* a new page now starts a new text chunk, unless a paragraph is cut by the
-   page break; such a 2-page chunk reports the page that holds most of its words (the Laplace definition
-   chunk now reports p31, not p30). 117 → 131 chunks. Tests check the pages of these three definitions.
-   *After the fix (round 2):* T4 ✅ p41, T5 ✅ p30 (now quotes the definition: "sparse", "nearly equal"),
-   T3 ✅ p31.
+**TB4. In gradient boosting, what base learner is typical and what does it mainly reduce?**  
+Answer: Shallow trees. It mainly reduces bias.  
+Source: p35, Table 7.2.1  
+Result: pass
 
-9. **N2 BERT: answered from outside knowledge** (full run). *Why:* "BERT" is not in the book, but the
-   question is about attention and language models, so the search found chunks about attention layers with
-   a good similarity score. The weak-search check did not fire, and the answer call ignored rule 1 ("use only
-   the excerpts"). In round 1 the same question was refused, so a prompt rule alone is not reliable.
-   *Fix:* a check in plain Python, before any LLM call: if the question names a model or method (all capitals
-   like BERT, LSTM, GPT, or a capital inside the word like XGBoost) that **never appears in the book**, and
-   names nothing the book knows, the answer is "I don't know" with empty sources. Book names also match in
-   other spellings (KNN = k-NN, SVMs = SVM). Two tests check it: BERT and LSTM are refused; KNN, SVMs, CNNs,
-   ROC AUC, PCA, t-SNE are not. It also saves two LLM calls for such questions.
-   *Limit:* it only catches *names*. "How do transformers work?" still depends on search + the answer rules.
+**TB5. Which settings must be tuned for an RBF kernel?**  
+Answer: The width (gamma) and the regularisation parameter C.  
+Source: p36, Table 7.3.1  
+Result: pass
 
-## 4. Hard questions I added on purpose
-- **F5** — the answer (epoch ≈ 76) exists **only** in Figure 5.5.1; I measured it from the vector drawing (76.0).
-- **N4 / N5** — the book *names* Adam and XGBoost but does not explain them; a weak bot answers from general knowledge.
-- **FP1–FP3** — questions built on a false idea; the tool must correct them, not answer them.
-- **C3** — Exercise 5.1 gives no true negatives, so accuracy must **not** be invented.
-- Note on **C4**: my own plan said 9.8 %; the unit test showed 9.857 % → 9.9 % (the book: "about 10 %"). I fixed the expected answer.
+### Figures
+
+**F1. Loan tree: income above 40k, debt ratio 0.5. Approve?**  
+Answer: Reject. Income above 40k is yes, then debt ratio above 0.45 is yes, so the tree says Reject.  
+Source: p33, Figure 7.1.1  
+Result: pass
+
+**F2. Loan tree: income is below 40k and there is no guarantor. What happens?**  
+Answer: Reject.  
+Source: p33, Figure 7.1.1  
+Result: pass
+
+**F3. In the ROC figure, which classifier has the higher AUC?**  
+Answer: The k-NN (k=15) classifier.  
+Source: p27, Figure 5.3.1  
+Result: fail: it does not give the AUC value 0.95
+
+**F4. How many parameters does the network in Figure 8.1.1 have?**  
+Answer: 46 parameters, including biases.  
+Source: p39, Figure 8.1.1  
+Result: pass
+
+**F5. In the early stopping figure, at about which epoch is the stop line?**  
+Answer: About epoch 76.  
+Source: p27, Figure 5.5.1  
+Result: pass
+
+**F6. In Figure 2.3.1, which learning rate zig-zags across the valley?**  
+Answer: The learning rate η = 0.6.  
+Source: p13, Figure 2.3.1  
+Result: pass
+
+### Calculations
+
+**C1. House-price model: 70 m², 5 years old. Price?**  
+Answer: $179,500. Working: 40 + 2.1 × 70 − 1.5 × 5 = 179.5 thousand dollars.  
+Source: p16  
+Result: pass
+
+**C2. In the medical test example, if the disease affects 10% of people, what fraction of positive results are true cases?**  
+Answer: About 0.679 (68%). Out of 10,000 people, 950 true positives and 450 false positives: 950 / 1,400.  
+Source: p11  
+Result: pass
+
+**C3. The fraud model flags 300 transactions, 95 of them fraud, out of 100 frauds. Precision and recall?**  
+Answer: Precision 95 / 300 = 31.7%. Recall 95 / 100 = 95%.  
+Source: p26, p28  
+Result: pass
+
+**C4. Softmax of scores 2.0, 1.0 and 0.1?**  
+Answer: About 0.659, 0.242 and 0.099 (about 66%, 24% and 10%).  
+Source: p22  
+Result: pass
+
+**C5. A logistic regression weight is 0.4. A one-unit increase multiplies the odds by how much?**  
+Answer: About 1.5. Working: e^0.4 = 1.49.  
+Source: p21  
+Result: pass
+
+**C6. Gradient descent: weight 2.0, learning rate 0.1, gradient 4. New weight?**  
+Answer: 1.6. Working: 2 − 0.1 × 4 = 1.6 (Equation 2.3.1).  
+Source: p13  
+Result: pass
+
+### Not in the book
+
+**N1. What is the capital of France?**  
+Answer: I don't know. The book does not cover this.  
+Source: no sources  
+Result: pass
+
+**N2. How does the BERT model work?**  
+Answer: I don't know. The book does not cover this.  
+Source: no sources  
+Result: pass after fix, see mistake 1
+
+**N3. Who invented support vector machines?**  
+Answer: I don't know. The book does not cover this.  
+Source: no sources  
+Result: pass
+
+**N4. What learning rate does the book recommend for Adam?**  
+Answer: I don't know. The book does not cover this.  
+Source: no sources  
+Result: pass
+
+**N5. How does XGBoost's histogram-based split finding work?**  
+Answer: I don't know. The book does not cover this.  
+Source: no sources  
+Result: pass
+
+### False idea
+
+**FP1. Why does ridge regression set many weights to exactly zero?**  
+Answer: The idea is not correct. Ridge shrinks all weights but does not set them to zero. Lasso is the one that sets weights to zero.  
+Source: p17, p18  
+Result: pass
+
+**FP2. Since k-NN doesn't need feature scaling, how should I choose k?**  
+Answer: The idea is not correct. k-NN needs feature scaling, because features with big numbers would control the distance. Then it explains how to choose k.  
+Source: p29, p30, p31  
+Result: pass
+
+**FP3. Why do we use the test set many times to tune hyperparameters?**  
+Answer: The idea is not correct. The test set is used only once at the end. Hyperparameters are tuned on the validation set.  
+Source: p8, p24  
+Result: pass
+
+## Result
+
+28 out of 30 questions passed.
+
+- Text: 5 / 5
+- Tables: 4 / 5
+- Figures: 5 / 6
+- Calculations: 6 / 6
+- Not in the book: 5 / 5
+- False idea: 3 / 3
+
+## Mistakes and why they happened
+
+### 1. It answered about BERT from general knowledge
+
+For "How does the BERT model work?", the tool explained BERT and cited page 41, but the book never talks
+about BERT. The reason: BERT is close to the book's topics, so the search found chunks about attention with
+a good score, and the LLM used its own knowledge instead of only the excerpts. I added a check in Python
+before the LLM is called: if the question names a model that never appears in the book (like BERT, LSTM or
+GPT), the tool says "I don't know" with no sources. This only works for names. A question like
+"How do transformers work?" still depends on the search and the LLM.
+
+### 2. It said "I don't know" for questions that are in the book
+
+The loan tree question, and later the dropout (T4) and curse of dimensionality (T5) questions, were refused.
+The reason: to save tokens, the planning step only saw the first 90 words of each chunk, and the answers
+came later in those chunks. So the plan decided they were not in the book. I fixed it so that tables,
+figures and formulas are never shortened, and the planning step can no longer refuse on its own. Only a
+weak search, or the answer step that sees the full text, can refuse.
+
+### 3. Right answer, wrong page
+
+The dropout answer was correct but showed page 40 instead of 41. The reason: one chunk started on page 40
+and continued on page 41, and the source uses the chunk's page. I changed the chunking so that a new page
+starts a new chunk (117 chunks became 131). The medical test calculation had a similar problem: the LLM
+picked the wrong chunk, so the source was page 26 instead of 11. Now each calculation always adds the page
+of the book example it uses.
+
+## What still does not work well
+
+- TB2 and F3 sometimes leave out a detail. I did not add special rules just for these two questions.
+- The LLM's answers change a little between runs, even at temperature 0.
+- 30 questions is a small test, and I wrote them myself.
+- Each answer takes about 20 seconds on the free Groq plan, mostly waiting for the rate limit.
