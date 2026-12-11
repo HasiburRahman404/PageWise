@@ -123,7 +123,7 @@ e.g. the early-stopping line in Figure 5.5.1 is at epoch 76 (I measured it from 
 **The LLM never does arithmetic.** It only chooses a book formula and the numbers
 (e.g. `house_price(area=70, age=5)`). Python (`app/calculator.py`) computes the result and writes the
 working, e.g. `40 + 2.1 × 70 − 1.5 × 5 = 40 + 147 − 7.5 = 179.5 thousand dollars → $179,500`.
-17 functions cover the book's models (house price, Bayes medical test, softmax, odds, precision/recall,
+18 functions cover the book's models (house price, Bayes medical test, softmax, odds, precision/recall,
 gradient step, network parameters, …). If none fits, a safe evaluator (Python `ast` with a whitelist,
 never `eval`) handles plain arithmetic. Every function is unit-tested against the book's own worked examples.
 PDF text breaks fractions (the sigmoid reads "1 1 + e−z"), so the 4 numbered equations are written by hand
@@ -179,6 +179,10 @@ or when the answer call finds no support. False premises are corrected with what
   (e.g. "where does the curve cross 0.5") come from the reviewed descriptions.
 - **Topics the book only names.** The book names Adam and XGBoost but does not explain them; questions
   about their details must be refused, which depends on the LLM's judgement.
+- **Topics close to the book but not in it.** Names the book never uses (BERT, LSTM, GPT) are refused by a
+  Python check before any LLM call. A topic asked without a name ("How do transformers work?") still depends
+  on the search score and the answer rules. In the full evaluation run the tool once answered the BERT
+  question from outside knowledge; that is why the name check exists.
 - **The evaluation checks keywords and pages.** It catches clear mistakes; I also read every answer by hand.
 - **Docker** was written and checked by reading only; I tested the app itself with `uvicorn` on Windows.
   *(Change this line if you test `docker build` yourself.)*

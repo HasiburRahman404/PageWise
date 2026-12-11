@@ -17,6 +17,8 @@ NOT_IN_BOOK = "I don't know. The book does not cover this."
 CANNOT_CALCULATE = "I could not calculate this safely with the book's formulas."
 FIGURE_LABEL_RE = re.compile(r"^Figure ((?:\d+|A)\.\d+\.\d+)$")
 PLAN_EXCERPT_WORDS = 90   # the plan call only needs to know what each chunk is about (saves tokens)
+# Names like BERT, LSTM, GPT (all capitals) or XGBoost, ResNet (capital inside the word).
+NAME_RE = re.compile(r"\b(?:[A-Z][A-Z0-9]{2,}|[A-Z][a-z]+[A-Z][A-Za-z0-9]*)\b")
 
 
 # Each calculator function -> the chunk title of the book model it uses (its source is always added).
@@ -127,6 +129,36 @@ def run_plan_calculation(plan: dict) -> dict | None:
     raise calculator.CalculationError("a calculation is needed but no function or expression was given")
 
 
+def book_words(search_index: dict) -> set[str]:
+    """All lower-case words of the book (made once and kept in the index dict)."""
+    if "book_words" not in search_index:
+        text = " ".join(c["text"] for c in search_index.get("by_id", {}).values())
+        text = text.lower().replace("\u2011", "-")
+        # "k-NN" is also kept as "knn", so a question that writes KNN still matches.
+        search_index["book_words"] = set(re.findall(r"[a-z0-9]+", text + " " + text.replace("-", "")))
+    return search_index["book_words"]
+
+
+def unknown_names(question: str, search_index: dict) -> list[str]:
+    """Names in the question (BERT, XGBoost...) that never appear in the book.
+
+    Returns [] if the question also names something the book knows (then the LLM decides),
+    or if there is no index (tests with a fake search).
+    """
+    if not search_index.get("by_id") or question.isupper():   # a fully shouted question: skip
+        return []
+    words = book_words(search_index)
+
+    def in_book(name: str) -> bool:
+        low = name.lower()
+        return low in words or low.rstrip("s") in words          # SVMs -> svm
+
+    names = set(NAME_RE.findall(question))
+    unknown = sorted(n for n in names if not in_book(n))
+    known = [n for n in names if in_book(n)]
+    return unknown if unknown and not known else []
+
+
 def is_refusal(answer: str) -> bool:
     """True if the answer is the 'not in the book' message."""
     return answer.strip().lower().startswith("i don't know")
@@ -206,6 +238,13 @@ def answer_question(question, search_index: dict, llm=chat_json, search=index.hy
     start = time.time()
     usage: dict = {}
     question = validate_question(question)
+
+    # 0) Name check: "How does BERT work?" found chunks about attention (similar meaning), and the
+    #    LLM then answered from its own knowledge (eval N2). If the question names a model or
+    #    method that the book never mentions, refuse at once (this also saves two LLM calls).
+    missing = unknown_names(question, search_index)
+    if missing:
+        return _reply(NOT_IN_BOOK, [], start, usage, debug={"refused_because": f"unknown name: {missing}"})
 
     # 1) Search
     found = search(search_index, question)

@@ -197,3 +197,23 @@ def test_every_calc_source_title_exists(chunks):
     """Each title in CALC_SOURCE_TITLES is a real chunk title or label."""
     titles = {c["title"] for c in chunks.values()} | {c["label"] for c in chunks.values()}
     assert set(pipeline.CALC_SOURCE_TITLES.values()) <= titles
+
+
+def test_unknown_name_is_refused_without_llm():
+    """Eval N2: 'How does the BERT model work?' found attention chunks and the LLM answered from
+    its own knowledge. BERT is not in the book, so we refuse before any LLM call."""
+    data = json.loads(config.CHUNKS_JSON.read_text(encoding="utf-8"))
+    search_index = {"by_id": {c["id"]: c for c in data}}
+    out = pipeline.answer_question("How does the BERT model work?", search_index, llm=None, search=None)
+    assert out["answer"] == pipeline.NOT_IN_BOOK
+    assert out["sources"] == []
+
+
+def test_known_names_are_not_refused():
+    """Names the book uses (also as KNN, SVMs, t-SNE) must never trigger the name check."""
+    data = json.loads(config.CHUNKS_JSON.read_text(encoding="utf-8"))
+    search_index = {"by_id": {c["id"]: c for c in data}}
+    for question in ["What is KNN?", "Compare SVMs and CNNs", "What does ROC AUC show?",
+                     "Is PCA the same as SVD?", "Explain t-SNE", "WHAT IS OVERFITTING?"]:
+        assert pipeline.unknown_names(question, search_index) == [], question
+    assert pipeline.unknown_names("Explain LSTM networks", search_index) == ["LSTM"]

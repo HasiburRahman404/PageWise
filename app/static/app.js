@@ -60,8 +60,9 @@ function addAnswer(entry) {
     card.classList.add("error");
     card.innerHTML = `<div class="notice"><span class="icon">!</span><div><h3>Could not answer</h3><p>${esc(entry.error)}</p></div></div>`;
   } else if (d.sources.length === 0 && /^i don't know/i.test(d.answer)) {
-    card.innerHTML = `<div class="notice"><span class="icon">i</span><div><h3>Not in the book</h3>
-      <p><em>Machine Learning Essentials</em> does not cover this, so PageWise will not guess.
+    // Show the exact answer the API gives ("I don't know. The book does not cover this.")
+    card.innerHTML = `<div class="notice"><span class="icon">i</span><div><h3>${esc(d.answer)}</h3>
+      <p>PageWise answers only from <em>Machine Learning Essentials</em>, so it will not guess.
       Try a topic from the contents on the left.</p></div></div>`;
   } else {
     let text = d.answer;

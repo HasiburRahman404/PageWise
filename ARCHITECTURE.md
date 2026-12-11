@@ -46,6 +46,7 @@ Two parts: **(1) build once** — the PDF becomes searchable chunks; **(2) every
   │ main.py                   │  check input (400 if empty) · index ready? (503 if not)
   └───────────────────────────┘
               │
+              ├── names a model the book never uses (BERT…) ──► "I don't know…"  sources []
               ▼
   ┌───────────────────────────┐
   │ hybrid search (index.py)  │  vector top 8 + BM25 top 8 → Reciprocal Rank Fusion → top 6
@@ -94,4 +95,6 @@ Two parts: **(1) build once** — the PDF becomes searchable chunks; **(2) every
 ## Why the LLM cannot invent pages or numbers
 - **Pages / sections / labels** come from chunk metadata that extraction wrote; the LLM only says *which* excerpt numbers it used. A page outside 1–48 is rejected by the response model.
 - **Numbers** in calculations come from Python; the working line is added to the answer by code if the LLM leaves it out.
-- **Refusals** do not depend on the LLM alone: weak search (no close chunk, no label match) also gives "I don't know".
+- **Refusals** do not depend on the LLM alone: (1) a question that names a model or method the book never
+  mentions (BERT, LSTM…) is refused in Python before any LLM call; (2) weak search (no close chunk, no label
+  match) also gives "I don't know".

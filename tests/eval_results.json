@@ -1,5 +1,5 @@
 {
-  "run": "Run: 2026-12-10 02:44 (re-ran: FP3, T3, T4, T5, TB2)",
+  "run": "Run: 2026-12-11 18:19 (re-ran: N2)",
   "results": [
     {
       "id": "T1",
@@ -9,7 +9,7 @@
       "expected_pages": [
         24
       ],
-      "answer": "Data leakage is when information that would not be available at prediction time, or information from the evaluation data, is used during training, causing the model to appear far better than it really is. The book’s classic example is calculating feature averages for scaling on the full dataset before splitting it into training, validation, and test sets.",
+      "answer": "Data leakage is when information that would not be available at prediction time (or from the evaluation set) is used during training, causing overly optimistic performance. The book’s classic example is calculating feature averages for scaling on the full dataset before the data are split into training, validation, and test sets.",
       "sources": [
         {
           "section": "5.1 Splitting the Data",
@@ -18,10 +18,10 @@
           "label": ""
         }
       ],
-      "latency_ms": 4536,
+      "latency_ms": 6925,
       "usage": {
-        "input_tokens": 2958,
-        "output_tokens": 620
+        "input_tokens": 3055,
+        "output_tokens": 683
       },
       "debug": {
         "best_similarity": 0.4571,
@@ -41,7 +41,7 @@
       "expected_pages": [
         34
       ],
-      "answer": "Out-of-bag examples are the examples that do not appear in a bootstrap sample (about a third of the original data). When a bootstrap sample is created by drawing with replacement, some examples are never selected; these are called out-of-bag examples.",
+      "answer": "Out-of-bag examples are the roughly one‑third of the original training instances that are not selected in a given bootstrap sample. In a bootstrap sample some examples appear several times and about a third do not appear at all; those omitted examples are called out-of-bag examples.",
       "sources": [
         {
           "section": "7.2 Ensemble Methods",
@@ -50,10 +50,10 @@
           "label": ""
         }
       ],
-      "latency_ms": 3001,
+      "latency_ms": 3398,
       "usage": {
-        "input_tokens": 3068,
-        "output_tokens": 393
+        "input_tokens": 3092,
+        "output_tokens": 412
       },
       "debug": {
         "best_similarity": 0.3922,
@@ -73,7 +73,7 @@
       "expected_pages": [
         31
       ],
-      "answer": "Laplace smoothing is applied to avoid zero probabilities for feature values that never occurred with a class in training; without it such a zero would completely veto that class when computing the posterior.",
+      "answer": "Laplace smoothing is used to avoid zero probabilities for feature values that never occurred with a class, which would otherwise veto that class outright.",
       "sources": [
         {
           "section": "6.2 Naïve Bayes",
@@ -82,13 +82,13 @@
           "label": ""
         }
       ],
-      "latency_ms": 3786,
+      "latency_ms": 10446,
       "usage": {
-        "input_tokens": 3020,
-        "output_tokens": 385
+        "input_tokens": 3044,
+        "output_tokens": 392
       },
       "debug": {
-        "best_similarity": 0.5998,
+        "best_similarity": 0.562,
         "label_matched": false,
         "refused_because": null
       },
@@ -114,10 +114,10 @@
           "label": ""
         }
       ],
-      "latency_ms": 2273,
+      "latency_ms": 24967,
       "usage": {
         "input_tokens": 3371,
-        "output_tokens": 371
+        "output_tokens": 353
       },
       "debug": {
         "best_similarity": 0.5633,
@@ -146,10 +146,10 @@
           "label": ""
         }
       ],
-      "latency_ms": 12812,
+      "latency_ms": 26393,
       "usage": {
-        "input_tokens": 3351,
-        "output_tokens": 617
+        "input_tokens": 3375,
+        "output_tokens": 452
       },
       "debug": {
         "best_similarity": 0.5551,
@@ -178,10 +178,10 @@
           "label": "Table A.1.1"
         }
       ],
-      "latency_ms": 22912,
+      "latency_ms": 24818,
       "usage": {
-        "input_tokens": 3000,
-        "output_tokens": 361
+        "input_tokens": 3297,
+        "output_tokens": 316
       },
       "debug": {
         "best_similarity": 0.4366,
@@ -202,7 +202,7 @@
         18,
         17
       ],
-      "answer": "No. Ridge regression does not set any weights exactly to zero; it shrinks them smoothly toward zero but rarely makes them exactly zero. The book states that ridge “shrinks all weights smoothly towards zero, … but rarely sets any weight exactly to zero” and the comparison table lists “Sets weights exactly to zero: no” for ridge.",
+      "answer": "No. Ridge regression does not set any weights exactly to zero. It shrinks all weights smoothly toward zero but rarely (in practice never) makes a weight exactly zero, as noted in the description and confirmed in the comparison table.",
       "sources": [
         {
           "section": "3.5 Regularisation",
@@ -217,10 +217,10 @@
           "label": "Table 3.5.1"
         }
       ],
-      "latency_ms": 19786,
+      "latency_ms": 20193,
       "usage": {
-        "input_tokens": 2920,
-        "output_tokens": 351
+        "input_tokens": 2932,
+        "output_tokens": 330
       },
       "debug": {
         "best_similarity": 0.5017,
@@ -244,7 +244,7 @@
       "expected_pages": [
         31
       ],
-      "answer": "Naïve Bayes does not need feature scaling; k‑NN does need feature scaling. The table lists “Needs feature scaling | yes | no” for k‑NN and Naïve Bayes respectively, and the text notes that distance‑based methods require scaling while Naïve Bayes does not.",
+      "answer": "Naïve Bayes does not need feature scaling, while k‑NN does need feature scaling.",
       "sources": [
         {
           "section": "6.2 Naïve Bayes",
@@ -259,16 +259,16 @@
           "label": ""
         },
         {
-          "section": "6.1 k-Nearest Neighbours",
-          "page": 29,
-          "type": "text",
-          "label": ""
+          "section": "A.1 Algorithm Selection Guide",
+          "page": 47,
+          "type": "table",
+          "label": "Table A.1.1"
         }
       ],
-      "latency_ms": 20858,
+      "latency_ms": 18748,
       "usage": {
-        "input_tokens": 3115,
-        "output_tokens": 461
+        "input_tokens": 3149,
+        "output_tokens": 370
       },
       "debug": {
         "best_similarity": 0.6593,
@@ -288,19 +288,25 @@
       "expected_pages": [
         35
       ],
-      "answer": "The typical base learner is shallow trees, and gradient boosting mainly reduces bias. The table shows that gradient boosting uses shallow trees as the base learner and its primary effect is to reduce bias.",
+      "answer": "Gradient boosting typically uses shallow trees as base learners and mainly reduces bias. Table 7.2.1 lists shallow trees as the typical base learner and bias as the main reduction target, and the boosting description notes it mainly reduces bias.",
       "sources": [
         {
           "section": "7.2 Ensemble Methods",
           "page": 35,
           "type": "table",
           "label": "Table 7.2.1"
+        },
+        {
+          "section": "7.2 Ensemble Methods",
+          "page": 34,
+          "type": "text",
+          "label": ""
         }
       ],
-      "latency_ms": 19387,
+      "latency_ms": 20573,
       "usage": {
-        "input_tokens": 2582,
-        "output_tokens": 353
+        "input_tokens": 3191,
+        "output_tokens": 385
       },
       "debug": {
         "best_similarity": 0.5298,
@@ -320,7 +326,7 @@
       "expected_pages": [
         36
       ],
-      "answer": "The RBF kernel requires tuning the width (gamma) and the regularization parameter C.",
+      "answer": "The RBF kernel requires tuning the width (gamma) and the regularization parameter C. Table 7.3.1 lists the RBF kernel’s settings to tune as “width (gamma), C”.",
       "sources": [
         {
           "section": "7.3 Support Vector Machines",
@@ -329,10 +335,10 @@
           "label": "Table 7.3.1"
         }
       ],
-      "latency_ms": 26137,
+      "latency_ms": 38645,
       "usage": {
-        "input_tokens": 3605,
-        "output_tokens": 283
+        "input_tokens": 3755,
+        "output_tokens": 359
       },
       "debug": {
         "best_similarity": 0.3365,
@@ -352,7 +358,7 @@
       "expected_pages": [
         33
       ],
-      "answer": "Reject.",
+      "answer": "Reject. The tree asks “Income above 40k?” – answer is yes, then checks “Debt ratio above 0.45?” – 0.5 is above 0.45, leading to the leaf rule “IF income above 40k = yes AND debt ratio above 0.45 = yes THEN Reject”.",
       "sources": [
         {
           "section": "7.1 Decision Trees",
@@ -361,10 +367,10 @@
           "label": "Figure 7.1.1"
         }
       ],
-      "latency_ms": 32837,
+      "latency_ms": 21266,
       "usage": {
-        "input_tokens": 4586,
-        "output_tokens": 396
+        "input_tokens": 4736,
+        "output_tokens": 597
       },
       "debug": {
         "best_similarity": 0.7271,
@@ -393,10 +399,10 @@
           "label": "Figure 7.1.1"
         }
       ],
-      "latency_ms": 22311,
+      "latency_ms": 19161,
       "usage": {
-        "input_tokens": 3154,
-        "output_tokens": 291
+        "input_tokens": 3304,
+        "output_tokens": 335
       },
       "debug": {
         "best_similarity": 0.5942,
@@ -416,7 +422,7 @@
       "expected_pages": [
         27
       ],
-      "answer": "The k‑NN (k=15) classifier has the higher AUC. The figure shows Logistic regression (AUC=0.86) and k‑NN (k=15) (AUC=0.95), so k‑NN’s AUC is larger.",
+      "answer": "The k‑NN (k=15) classifier has the higher AUC.",
       "sources": [
         {
           "section": "5.3 Measuring Classification Performance",
@@ -425,20 +431,24 @@
           "label": "Figure 5.3.1"
         }
       ],
-      "latency_ms": 34741,
+      "latency_ms": 26698,
       "usage": {
-        "input_tokens": 3906,
-        "output_tokens": 380
+        "input_tokens": 3608,
+        "output_tokens": 307
       },
       "debug": {
         "best_similarity": 0.6547,
         "label_matched": true,
         "refused_because": null
       },
-      "keywords_ok": true,
-      "missing": [],
+      "keywords_ok": false,
+      "missing": [
+        [
+          "0.95"
+        ]
+      ],
       "sources_ok": true,
-      "passed": true
+      "passed": false
     },
     {
       "id": "F4",
@@ -448,7 +458,7 @@
       "expected_pages": [
         39
       ],
-      "answer": "46 parameters. The caption of Figure 8.1.1 states that the fully connected network has 46 parameters in all, including biases (weights 3×4 + 4×4 + 4×2 = 36 and biases 4 + 4 + 2 = 10, total 46).",
+      "answer": "46 parameters. Figure 8.1.1 caption states “46 parameters in all, including biases,” and the description details weights 3×4 + 4×4 + 4×2 = 36 plus biases 4 + 4 + 2 = 10, totaling 46.",
       "sources": [
         {
           "section": "8.1 From Neurons to Networks",
@@ -457,10 +467,10 @@
           "label": "Figure 8.1.1"
         }
       ],
-      "latency_ms": 20786,
+      "latency_ms": 16902,
       "usage": {
-        "input_tokens": 3247,
-        "output_tokens": 521
+        "input_tokens": 3397,
+        "output_tokens": 414
       },
       "debug": {
         "best_similarity": 0.5578,
@@ -480,7 +490,7 @@
       "expected_pages": [
         27
       ],
-      "answer": "The early‑stop line is at about epoch 76.",
+      "answer": "About epoch 76. The figure shows a dashed vertical line labelled “early stop” at roughly epoch 76 (between 70 and 80, measured as 76.0).",
       "sources": [
         {
           "section": "5.5 Diagnosing Problems",
@@ -489,10 +499,10 @@
           "label": "Figure 5.5.1"
         }
       ],
-      "latency_ms": 29487,
+      "latency_ms": 30121,
       "usage": {
-        "input_tokens": 4406,
-        "output_tokens": 389
+        "input_tokens": 4556,
+        "output_tokens": 347
       },
       "debug": {
         "best_similarity": 0.5222,
@@ -512,7 +522,7 @@
       "expected_pages": [
         13
       ],
-      "answer": "The larger learning rate η = 0.6 zig‑zags across the valley.",
+      "answer": "The learning rate η = 0.6 zig-zags across the valley. It is shown in the right plot of Figure 2.3.1, where a larger learning rate causes the trajectory to zig‑zag back and forth before approaching the minimum.",
       "sources": [
         {
           "section": "2.3 Optimisation",
@@ -521,10 +531,10 @@
           "label": "Figure 2.3.1"
         }
       ],
-      "latency_ms": 24887,
+      "latency_ms": 23819,
       "usage": {
-        "input_tokens": 3875,
-        "output_tokens": 295
+        "input_tokens": 3691,
+        "output_tokens": 372
       },
       "debug": {
         "best_similarity": 0.71,
@@ -545,25 +555,19 @@
         16,
         19
       ],
-      "answer": "$179,500. The model uses an intercept of 40, adds 2.1 × area and subtracts 1.5 × age, giving 40 + 2.1 × 70 − 1.5 × 5 = 40 + 147 − 7.5 = 179.5 thousand dollars → $179,500.\n\nWorking: 40 + 2.1 × 70 − 1.5 × 5 = 40 + 147 − 7.5 = 179.5 thousand dollars → $179,500",
+      "answer": "The predicted price is $179,500.\n\nWorking: 40 + 2.1 × 70 − 1.5 × 5 = 40 + 147 − 7.5 = 179.5 thousand dollars → $179,500",
       "sources": [
         {
           "section": "3.2 Fitting by Least Squares",
           "page": 16,
           "type": "text",
           "label": ""
-        },
-        {
-          "section": "Exercises (Chapter 3)",
-          "page": 19,
-          "type": "text",
-          "label": ""
         }
       ],
-      "latency_ms": 24023,
+      "latency_ms": 23504,
       "usage": {
-        "input_tokens": 3409,
-        "output_tokens": 721
+        "input_tokens": 3420,
+        "output_tokens": 898
       },
       "debug": {
         "best_similarity": 0.4496,
@@ -584,19 +588,25 @@
         11,
         14
       ],
-      "answer": "Approximately 68% of positive results are true cases. The calculator result shows that with a 10% disease prevalence, 950 true positives and 450 false positives give 950/(950+450)=0.6786≈67.9%.\n\nWorking: Out of 10,000 people: 1,000 ill (10.0%), 950 of them test positive (95.0%); 9,000 healthy, 450 of them test positive (5.0%). True cases among positives = 950 / (950 + 450) = 950 / 1,400 = 0.6786 ≈ 67.9%",
+      "answer": "≈ 0.6786 (about 68%). Out of 10,000 people: 1,000 ill (10.0%), 950 of them test positive (95.0%); 9,000 healthy, 450 of them test positive (5.0%). True cases among positives = 950 / (950 + 450) = 950 / 1,400 = 0.6786 ≈ 67.9%. This is the precision – the fraction of cases flagged as positive that really are positive.",
       "sources": [
         {
           "section": "2.2 Probability and Uncertainty",
           "page": 11,
           "type": "text",
           "label": ""
+        },
+        {
+          "section": "5.3 Measuring Classification Performance",
+          "page": 26,
+          "type": "text",
+          "label": ""
         }
       ],
-      "latency_ms": 27675,
+      "latency_ms": 33977,
       "usage": {
-        "input_tokens": 3898,
-        "output_tokens": 1378
+        "input_tokens": 3763,
+        "output_tokens": 1176
       },
       "debug": {
         "best_similarity": 0.6781,
@@ -617,17 +627,17 @@
         26,
         28
       ],
-      "answer": "Precision ≈ 31.7% and recall = 95%.  Precision is the fraction of flagged cases that are truly fraud (TP / (TP+FP)), giving 95 / (95+205)=0.317 (31.7%).  Recall is the fraction of all frauds found (TP / (TP+FN)), giving 95 / (95+5)=0.95 (95%).\n\nWorking: precision = TP / (TP + FP) = 95 / (95 + 205) = 31.7%; recall = TP / (TP + FN) = 95 / (95 + 5) = 95.0%; F1 = 2 × P × R / (P + R) = 2 × 0.317 × 0.95 / (0.317 + 0.95) = 47.5%",
+      "answer": "Precision is 31.7% and recall is 95%. Using TP = 95, FP = 205, FN = 5, precision = TP/(TP+FP)=95/(95+205)=31.7% and recall = TP/(TP+FN)=95/(95+5)=95% (see CALCULATOR RESULT working line).\n\nWorking: TP = 95; FP = 300 − 95 = 205; FN = 100 − 95 = 5; precision = TP / (TP + FP) = 95 / (95 + 205) = 31.7%; recall = TP / (TP + FN) = 95 / (95 + 5) = 95.0%; F1 = 2 × P × R / (P + R) = 2 × 0.317 × 0.95 / (0.317 + 0.95) = 47.5%",
       "sources": [
         {
-          "section": "Exercises (Chapter 5)",
-          "page": 28,
+          "section": "5.3 Measuring Classification Performance",
+          "page": 26,
           "type": "text",
           "label": ""
         },
         {
-          "section": "5.3 Measuring Classification Performance",
-          "page": 25,
+          "section": "Exercises (Chapter 5)",
+          "page": 28,
           "type": "text",
           "label": ""
         },
@@ -638,10 +648,10 @@
           "label": "Table 5.3.2"
         }
       ],
-      "latency_ms": 26600,
+      "latency_ms": 36893,
       "usage": {
-        "input_tokens": 3273,
-        "output_tokens": 803
+        "input_tokens": 3381,
+        "output_tokens": 922
       },
       "debug": {
         "best_similarity": 0.7103,
@@ -662,22 +672,28 @@
         22,
         21
       ],
-      "answer": "The softmax probabilities are about 0.659, 0.2424, and 0.0986. The worked example reports roughly 66%, 24% and 10% for scores 2.0, 1.0 and 0.1, and the calculator working line shows: e^2 = 7.389, e^1 = 2.718, e^0.1 = 1.105; sum = 11.21; class 1: 7.389 / 11.21 = 65.9%, class 2: 2.718 / 11.21 = 24.2%, class 3: 1.105 / 11.21 = 9.9%.",
+      "answer": "The softmax probabilities are approximately 0.659, 0.2424, and 0.0986 (≈66%, 24%, 10%). e^2 = 7.389, e^1 = 2.718, e^0.1 = 1.105; sum = 11.21; class 1: 7.389 / 11.21 = 65.9%, class 2: 2.718 / 11.21 = 24.2%, class 3: 1.105 / 11.21 = 9.9% (Worked Example).",
       "sources": [
         {
           "section": "4.3 More Than Two Classes",
           "page": 22,
           "type": "text",
           "label": ""
+        },
+        {
+          "section": "4.3 More Than Two Classes",
+          "page": 21,
+          "type": "text",
+          "label": ""
         }
       ],
-      "latency_ms": 23992,
+      "latency_ms": 11398,
       "usage": {
-        "input_tokens": 3718,
-        "output_tokens": 885
+        "input_tokens": 2861,
+        "output_tokens": 898
       },
       "debug": {
-        "best_similarity": 0.5828,
+        "best_similarity": 0.6378,
         "label_matched": false,
         "refused_because": null
       },
@@ -695,7 +711,7 @@
         21,
         20
       ],
-      "answer": "About 1.5 (≈1.49); a weight of 0.4 adds 0.4 to the log‑odds, which multiplies the odds by e^0.4 ≈ 1.5.\n\nWorking: odds multiplier = e^0.4 = 1.49 (each extra unit multiplies the odds by this)",
+      "answer": "About 1.5 (e^0.4 ≈ 1.49); a one‑unit increase multiplies the odds by roughly one and a half times.\n\nWorking: odds multiplier = e^0.4 = 1.49 (each extra unit multiplies the odds by this)",
       "sources": [
         {
           "section": "4.2 Training a Classifier",
@@ -710,10 +726,10 @@
           "label": ""
         }
       ],
-      "latency_ms": 28634,
+      "latency_ms": 38287,
       "usage": {
-        "input_tokens": 3697,
-        "output_tokens": 524
+        "input_tokens": 4493,
+        "output_tokens": 744
       },
       "debug": {
         "best_similarity": 0.5979,
@@ -733,7 +749,7 @@
       "expected_pages": [
         13
       ],
-      "answer": "1.6\n\nWorking: new weight = 2 − 0.1 × 4 = 2 − 0.4 = 1.6",
+      "answer": "1.6. According to Equation (2.3.1) new weight = old weight − learning rate × gradient, so 2 − 0.1 × 4 = 2 − 0.4 = 1.6.\n\nWorking: new weight = 2 − 0.1 × 4 = 2 − 0.4 = 1.6",
       "sources": [
         {
           "section": "2.3 Optimisation",
@@ -742,13 +758,13 @@
           "label": ""
         }
       ],
-      "latency_ms": 23570,
+      "latency_ms": 21165,
       "usage": {
-        "input_tokens": 3854,
-        "output_tokens": 534
+        "input_tokens": 3758,
+        "output_tokens": 666
       },
       "debug": {
-        "best_similarity": 0.4887,
+        "best_similarity": 0.5054,
         "label_matched": false,
         "refused_because": null
       },
@@ -765,15 +781,15 @@
       "expected_pages": [],
       "answer": "I don't know. The book does not cover this.",
       "sources": [],
-      "latency_ms": 18509,
+      "latency_ms": 7333,
       "usage": {
-        "input_tokens": 1578,
-        "output_tokens": 144
+        "input_tokens": 1565,
+        "output_tokens": 149
       },
       "debug": {
-        "best_similarity": 0.1247,
+        "best_similarity": 0.1151,
         "label_matched": false,
-        "refused_because": "plan said not in book"
+        "refused_because": "weak search"
       },
       "keywords_ok": true,
       "missing": [],
@@ -788,15 +804,12 @@
       "expected_pages": [],
       "answer": "I don't know. The book does not cover this.",
       "sources": [],
-      "latency_ms": 23397,
-      "usage": {
-        "input_tokens": 3317,
-        "output_tokens": 487
-      },
+      "latency_ms": 13,
+      "usage": {},
       "debug": {
-        "best_similarity": 0.3386,
-        "label_matched": false,
-        "refused_because": null
+        "best_similarity": null,
+        "label_matched": null,
+        "refused_because": "unknown name: ['BERT']"
       },
       "keywords_ok": true,
       "missing": [],
@@ -811,15 +824,15 @@
       "expected_pages": [],
       "answer": "I don't know. The book does not cover this.",
       "sources": [],
-      "latency_ms": 1615,
+      "latency_ms": 18223,
       "usage": {
-        "input_tokens": 1610,
-        "output_tokens": 170
+        "input_tokens": 3445,
+        "output_tokens": 247
       },
       "debug": {
         "best_similarity": 0.4787,
         "label_matched": false,
-        "refused_because": "plan said not in book"
+        "refused_because": null
       },
       "keywords_ok": true,
       "missing": [],
@@ -834,10 +847,10 @@
       "expected_pages": [],
       "answer": "I don't know. The book does not cover this.",
       "sources": [],
-      "latency_ms": 34559,
+      "latency_ms": 20041,
       "usage": {
-        "input_tokens": 3802,
-        "output_tokens": 401
+        "input_tokens": 3622,
+        "output_tokens": 413
       },
       "debug": {
         "best_similarity": 0.3567,
@@ -857,13 +870,13 @@
       "expected_pages": [],
       "answer": "I don't know. The book does not cover this.",
       "sources": [],
-      "latency_ms": 13080,
+      "latency_ms": 17926,
       "usage": {
-        "input_tokens": 4057,
-        "output_tokens": 308
+        "input_tokens": 3599,
+        "output_tokens": 311
       },
       "debug": {
-        "best_similarity": 0.3305,
+        "best_similarity": 0.3674,
         "label_matched": false,
         "refused_because": null
       },
@@ -881,7 +894,7 @@
         17,
         18
       ],
-      "answer": "No, ridge regression does not set many weights to exactly zero; it shrinks all weights smoothly toward zero and only rarely makes any weight exactly zero. This is because ridge uses an L2 (sum‑of‑squares) penalty, which encourages small but non‑zero coefficients, unlike the L1 penalty of lasso that drives many coefficients to zero.",
+      "answer": "The idea is not correct. The book says ridge regression adds a penalty proportional to the sum of the squared weights, which shrinks all weights smoothly toward zero but rarely sets any weight exactly to zero (Table 3.5.1 confirms ridge does not set weights exactly to zero). To obtain exact zero weights you should use lasso regression, which adds an L1 penalty and drives many weights to exactly zero, performing automatic feature selection.",
       "sources": [
         {
           "section": "3.5 Regularisation",
@@ -892,17 +905,23 @@
         {
           "section": "3.5 Regularisation",
           "page": 18,
+          "type": "text",
+          "label": ""
+        },
+        {
+          "section": "3.5 Regularisation",
+          "page": 18,
           "type": "table",
           "label": "Table 3.5.1"
         }
       ],
-      "latency_ms": 20686,
+      "latency_ms": 20820,
       "usage": {
-        "input_tokens": 3280,
-        "output_tokens": 502
+        "input_tokens": 2997,
+        "output_tokens": 797
       },
       "debug": {
-        "best_similarity": 0.5572,
+        "best_similarity": 0.5355,
         "label_matched": false,
         "refused_because": null
       },
@@ -921,31 +940,31 @@
         30,
         31
       ],
-      "answer": "The premise is incorrect; k‑NN does need feature scaling, and k should be chosen to balance detail and smoothness. The book says that the number of neighbours k is the key hyper‑parameter: a small k follows every local detail (including noise) while a large k averages over a wide area and produces smoother but less detailed boundaries (Excerpt 2). Figure 6.1.1 illustrates that k=1 overfits, k=15 gives a better generalisation balance, and k=75 oversmooths (Excerpt 5). Thus you should pick a moderate k that avoids over‑fitting yet does not oversmooth, using the trade‑off described in the text (Excerpt 4).",
+      "answer": "The idea is not correct. The book states that k‑NN requires feature scaling because distance calculations would be dominated by features on larger numeric scales (Table 6.2.1, excerpt 3; Section 6.1, excerpt 6). To choose k, the book advises that k controls smoothness: a small k follows every local detail (including noise), while a large k averages over a wider area, yielding smoother but less detailed boundaries (excerpt 4, illustrated in Figure 5).",
       "sources": [
-        {
-          "section": "6.1 k-Nearest Neighbours",
-          "page": 29,
-          "type": "text",
-          "label": ""
-        },
         {
           "section": "6.2 Naïve Bayes",
           "page": 31,
+          "type": "table",
+          "label": "Table 6.2.1"
+        },
+        {
+          "section": "6.1 k-Nearest Neighbours",
+          "page": 30,
           "type": "text",
           "label": ""
         },
         {
           "section": "6.1 k-Nearest Neighbours",
           "page": 29,
-          "type": "figure",
-          "label": "Figure 6.1.1"
+          "type": "text",
+          "label": ""
         }
       ],
-      "latency_ms": 22536,
+      "latency_ms": 28098,
       "usage": {
-        "input_tokens": 3476,
-        "output_tokens": 825
+        "input_tokens": 3468,
+        "output_tokens": 807
       },
       "debug": {
         "best_similarity": 0.4863,
@@ -967,7 +986,7 @@
         8,
         26
       ],
-      "answer": "No, the test set is not used repeatedly for hyperparameter tuning. The book states that the test set is kept completely untouched until all modelling decisions are made and is used exactly once to estimate final performance. Hyperparameters should be chosen by comparing performance on a validation set or via cross‑validation, never on the final test data.",
+      "answer": "That idea is not correct. The book states that the test set is kept completely untouched until all modelling decisions are made and is used exactly once, after hyperparameter tuning (see the test‑set definition). Hyperparameters are chosen by comparing performance on held‑out validation data, never on the final test data, and the test set is only used for a final performance estimate.",
       "sources": [
         {
           "section": "1.5 The Machine Learning Workflow",
@@ -988,10 +1007,10 @@
           "label": ""
         }
       ],
-      "latency_ms": 18022,
+      "latency_ms": 20564,
       "usage": {
         "input_tokens": 3344,
-        "output_tokens": 825
+        "output_tokens": 740
       },
       "debug": {
         "best_similarity": 0.5354,

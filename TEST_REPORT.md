@@ -1,9 +1,9 @@
 # Test report
 
-> DRAFT — the numbers below come from real runs only. Sections marked **TODO** are filled after the evaluation run.
+> The numbers below come from real runs only.
 
 ## 1. Automatic tests (pytest)
-`python -m pytest -q` → **115 passed** (with the index built).
+`python -m pytest -q` → **132 tests** (127 run without the index; the 5 retrieval tests need the built index).
 
 | File | What it checks |
 |---|---|
@@ -33,23 +33,38 @@ How a question is checked (`scripts/run_eval.py`): the answer must contain the k
 - **Baseline** = first full run (2026-12-10 02:19, `tests/eval_results_baseline.md`).
 - **Round 1** = after fixes 4–7 below, re-ran the 7 failed questions + N2, N4, N5 (02:35).
 - **Round 2** = after fix 8 (page-exact chunks) and the 3-part false-premise answer; re-ran T3, T4, T5, TB2, FP3 (02:44).
-- **Note:** rounds 1–2 re-ran only the changed questions; the others keep their earlier result. A full run of all
-  30 with the final code is still to do (Groq's free daily token limit). **TODO:** add the full-run column.
+- **Full run** = all 30 questions again with the final code (2026-12-11 17:56, `tests/eval_results.md`).
+  Rounds 1–2 re-ran only the changed questions; the full run checks everything together.
+- **After fix 9** = the name check for N2 (see mistake 9). It refuses before any LLM call, so the result does
+  not depend on the model. **TODO (me):** run `python scripts/run_eval.py --only N2` and confirm ✅.
 
-| Type | Baseline | Round 1 | Round 2 |
-|---|---|---|---|
-| Text | 3/5 | 3/5 | **5/5** |
-| Tables | 4/5 | 4/5 | 4/5 |
-| Figures | 5/6 | **6/6** | **6/6** |
-| Calculations | 4/6 | **6/6** | **6/6** |
-| Not in book | **5/5** | **5/5** | **5/5** |
-| False premise | 2/3 | 2/3 | **3/3** |
-| **Total** | **23/30** | **26/30** | **29/30** |
+| Type | Baseline | Round 1 | Round 2 | **Full run** | After fix 9 |
+|---|---|---|---|---|---|
+| Text | 3/5 | 3/5 | **5/5** | **5/5** | 5/5 |
+| Tables | 4/5 | 4/5 | 4/5 | 4/5 | 4/5 |
+| Figures | 5/6 | **6/6** | **6/6** | 5/6 | 5/6 |
+| Calculations | 4/6 | **6/6** | **6/6** | **6/6** | 6/6 |
+| Not in book | **5/5** | **5/5** | **5/5** | 4/5 | 5/5 |
+| False premise | 2/3 | 2/3 | **3/3** | **3/3** | 3/3 |
+| **Total** | **23/30** | **26/30** | **29/30** | **27/30** | **28/30** |
+
+The full run is the honest number: **27/30**. It is lower than round 2 because two questions that passed
+before failed this time (F3, N2). The model is set to temperature 0, but its answers still change a little
+between runs. This shows why one lucky run is not enough.
+
+**Failed in the full run:**
+- **N2** "How does the BERT model work?" — the worst kind of mistake: the tool **answered from outside
+  knowledge** ("BERT is a transformer-based language model…") and cited p41 and Table 1.3.1. See mistake 9.
+- **F3** "In the ROC figure, which classifier has the higher AUC?" — the answer "k-NN (k=15)" and the source
+  (Figure 5.3.1, p27) are right, but it did not give the AUC value 0.95. It passed in round 1, so this is
+  run-to-run variation. Left as an open weakness.
+- **TB2** (below).
 
 **Still failing: TB2** ("Does ridge regression set weights to exactly zero?"). The answer *"No. Ridge regression
 does not set any weights exactly to zero; it shrinks them smoothly…"* is correct and cites Table 3.5.1, but it
 does not say that **lasso** does. I chose not to add a rule just for this question (see mistake 7).
 
+Full-run speed: average 21.9 s per question, 118,401 tokens for 30 questions.
 Baseline speed: average 18.7 s per question (most of it is waiting for Groq's free-tier limit of 8,000
 tokens per minute). 102,793 tokens for the 30 questions (about 3,400 per question).
 
@@ -90,6 +105,17 @@ Real mistakes found while building and testing (no invented ones).
    chunk now reports p31, not p30). 117 → 131 chunks. Tests check the pages of these three definitions.
    *After the fix (round 2):* T4 ✅ p41, T5 ✅ p30 (now quotes the definition: "sparse", "nearly equal"),
    T3 ✅ p31.
+
+9. **N2 BERT: answered from outside knowledge** (full run). *Why:* "BERT" is not in the book, but the
+   question is about attention and language models, so the search found chunks about attention layers with
+   a good similarity score. The weak-search check did not fire, and the answer call ignored rule 1 ("use only
+   the excerpts"). In round 1 the same question was refused, so a prompt rule alone is not reliable.
+   *Fix:* a check in plain Python, before any LLM call: if the question names a model or method (all capitals
+   like BERT, LSTM, GPT, or a capital inside the word like XGBoost) that **never appears in the book**, and
+   names nothing the book knows, the answer is "I don't know" with empty sources. Book names also match in
+   other spellings (KNN = k-NN, SVMs = SVM). Two tests check it: BERT and LSTM are refused; KNN, SVMs, CNNs,
+   ROC AUC, PCA, t-SNE are not. It also saves two LLM calls for such questions.
+   *Limit:* it only catches *names*. "How do transformers work?" still depends on search + the answer rules.
 
 ## 4. Hard questions I added on purpose
 - **F5** — the answer (epoch ≈ 76) exists **only** in Figure 5.5.1; I measured it from the vector drawing (76.0).
