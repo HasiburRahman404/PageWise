@@ -178,8 +178,7 @@ If a question is based on a false idea, the tool says it is not correct and says
   page with most of their words.
 - **Hand-made parts.** Table 5.3.1 and the 4 formulas are typed by hand. A different PDF would need them
   changed.
-- **Docker.** I wrote a Dockerfile but could not test it, because I do not have Docker on my PC.
-  I tested the app with `uvicorn` on Windows.
+
 
 ## Project files
 
