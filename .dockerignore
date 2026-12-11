@@ -1,9 +1,0 @@
-.env
-.venv/
-venv/
-.git/
-data/index/
-**/__pycache__/
-.pytest_cache/
-PROGRESS.md
-tests/eval_results*.json
